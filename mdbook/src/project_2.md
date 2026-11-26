@@ -9,6 +9,61 @@ The eTenders application was initially designed to eliminate the time wasted rea
 ## S11: [Pass] Demonstrates the use of core technical concepts for digital and technology solutions, including: applies the principles of data analysis for digital and technology solutions
 ### Evidence
 
+#### Data analysis techniques applied to the eTenders data
+
+The eTenders data product (K13, S10) exists to answer one business question: *which tenders should Version 1's Irish sales team bid on?* I used four data analysis techniques on the same tender data, each chosen for what it could tell me at that stage. The full working is in Project 4 (S4); this section shows which technique I used, why, and what it changed.
+
+| Technique | Why I used it | What it showed | What changed |
+|:----------|:--------------|:---------------|:-------------|
+| Diagnostic | Find out *why* a decision tree baseline performed poorly | Learning curves showed over-fitting that more data wouldn't fix | Dropped tree models in favour of linear text models |
+| Text | Tender titles are the only field every record has | Specific words push a tender towards bid or no-bid; TF-IDF and SBERT were compared | Selected TF-IDF with a linear SVM |
+| Statistical | Compare models on the cost that matters: missed bids (false negatives) | Precision, recall, F1, confusion matrices and probability distributions | Lowered the decision threshold to 0.385 and identified the need for more data |
+| Predictive | Classify new tenders as bid or no-bid automatically | Adding CPV codes and text from the tender PDFs improved the model | Missed opportunities cut by nearly a third |
+
+##### Diagnostic analysis: why the first model failed
+
+Supervised learning needed labels, so I manually labelled 2,000+ tender records as bid (1) or no-bid (0). A decision tree baseline was good at recognising no-bids but missed around two-thirds of real bids.
+
+![Decision Tree Scores](./images/project_4/decision_tree_scores.png)
+Figure S11.1: Decision tree classification report
+
+The learning curve diagnosed the cause. Training scores (blue) stay far above validation scores (orange) and the gap doesn't close as more data is added, so the model was memorising the training set rather than learning a general pattern. More data wouldn't fix it, so I moved to a different model family.
+
+![Decision Tree Over Under Fit](./images/project_4/decision_tree_over_under_fit.png)
+Figure S11.2: Decision tree learning curve showing over-fitting
+
+##### Text analysis: what the tender titles say
+
+Every record has a title, so text was the most reliable feature. I analysed which words push a prediction towards bid or no-bid, and tested whether the other feature types contributed anything. Removing the `has_pdf` numeric feature changed accuracy by only -0.007, so it was dropped.
+
+![Push Words](./images/project_4/push_words.png)
+Figure S11.3: Words that push a tender towards bid or no-bid
+
+I then compared tokenisation approaches (TF-IDF, hashing and SBERT embeddings) with different classifiers. TF-IDF with a linear SVM gave the best balance: fewer false positives (wasted sales time) and a higher bid F1-score.
+
+![Tokenizer Comparison Results](./images/project_4/tokenizer_comparison_results.png)
+Figure S11.4: Tokeniser and classifier comparison
+
+##### Statistical analysis: tuning for the cost that matters
+
+A missed tender (false negative) can be worth millions of euros, while a false positive only costs a few minutes of review. So I judged the models on recall for bids and the confusion matrix rather than overall accuracy. The probability distribution showed that below a 0.385 threshold nothing more could be gained, and the SVM learning curve hadn't converged, which pointed to needing more information per tender.
+
+![Probability Distribution](./images/project_4/probability_distribution.png)
+Figure S11.5: Predicted probability distribution for bid and no-bid tenders
+
+##### Predictive analysis: measurable improvement
+
+Acting on that finding, I added the CPV (Common Procurement Vocabulary) codes and "Lot" requirement text extracted from tender PDFs as extra features, then compared the enhanced model with the title-only model.
+
+![Enhanced Content Comparison](./images/project_4/enhanced_content_comparison.png)
+Figure S11.6: Title-only model compared with the PDF-enhanced model
+
+The enhanced model reduced missed bid opportunities by nearly a third. It flags more tenders for manual review than the title-only model, but still cuts the manual review workload by 50%. The notebooks for each step are linked in the Project 4 appendix.
+
+##### Descriptive analysis for the sales team
+
+The data product also presents descriptive analysis in a dashboard (Figures 18 and 19, under K14), so the sales team can see an overview of tenders and the top opportunities by value.
+
 #### Stakeholder Engegement & crafting a solution <!-- 500 words -->
 
 ##### Key stakeholders and requirements
@@ -798,6 +853,34 @@ main.py
 
 ## K14: [Pass] Explains core technical concepts for digital and technology solutions, including: Data gathering, data management, and data analysis
 ### Evidence
+
+#### Appraising and selecting data gathering methods
+
+Different questions need different kinds of data. *Quantitative* methods (counts, measurements, system telemetry) tell me **what** is happening and how much. *Qualitative* methods (interviews, feedback on mock-ups, document review) tell me **why**, and what people actually need. Across my projects I chose the method based on the question, the people involved and the cost of collecting the data.
+
+| Method | Type | Where I used it | Why I chose it | Limitations |
+|:-------|:-----|:----------------|:---------------|:------------|
+| Automated web scraping | Quantitative | eTenders pipeline (Projects 1, 2 and 4) | Tender data is published daily on eTenders.gov.ie; automation replaced reading around 50 alert emails a day | Breaks if the source format changes, so I added tests that check the scraped format first (S10) |
+| Manual labelling | Quantitative, from expert judgement | 2,000+ tender records labelled bid or no-bid (Project 4) | Supervised learning needs labels, and only someone who knows which tenders Version 1 bids on can provide them | About 2 hours of effort, and the labels reflect one person's judgement |
+| Document extraction | Quantitative and qualitative | CPV codes and requirement text from tender PDFs (Projects 2 and 4) | Titles alone didn't give the model enough information (S11) | 25% of tenders have no PDF; PDFs vary in structure, so an LLM was used for parsing |
+| Stakeholder interviews | Qualitative | eTenders sales, development and support teams (Project 2); council staff for the POPIT analysis (Project 5); 30-minute requirements interviews for the ADO dashboard (Project 6) | Requirements and pain points come from people, and open questions surface problems I wouldn't think to ask about | Small samples and possible bias, so I looked for common threads across interviews before acting |
+| Feedback on mock-ups | Qualitative | AI-generated wireframes for the ADO dashboard (Project 6) | Users react more reliably to something they can see than to a written specification | Feedback is about presentation, not underlying data quality |
+| Application telemetry | Quantitative | Application Insights for the ADO dashboard (Project 6) | Objectively tests the 2-second page-load requirement: P95 API response of 310ms, and 1.6s page load on throttled 3G in Chrome DevTools | Only measures what is instrumented, and needs enough real traffic to be meaningful |
+| Planned user survey | Quantitative and qualitative | Anonymous sales team satisfaction survey (Project 2 rollout plan) | Measures adoption and perceived time saved after go-live | Not yet run; part of the Phase 3 business validation |
+
+##### How the methods worked together
+
+No single method was enough. In Project 2, interviews told me the database wasn't delivering business value. In Project 4, the labelled data and model metrics showed the tender titles alone weren't enough, which led me to extract information from the PDFs. In Project 6, interviews and wireframe feedback changed the scope: the filter view moved into the go-live release instead of a later one. Application Insights telemetry then confirmed the built solution met its performance requirement.
+
+##### Appraising scraping against the alternatives
+
+| Option | Strengths | Weaknesses |
+|:-------|:----------|:-----------|
+| Reading alert emails (previous process) | No development needed | Manual, slow, unstructured, and held in individual inboxes |
+| Scraping the eTenders website (chosen) | Structured, complete, daily and automated | Fragile if the site changes; mitigated by format tests |
+| Official API or bulk data feed | Most stable, with a documented contract | **THIS NEEDS DOING:** Confirm whether eTenders.gov.ie offered an API or open data feed at the time and why it wasn't used |
+
+**THIS NEEDS DOING:** Add screenshots or excerpts of interview notes (Project 2 sales/support, Project 5 council staff, Project 6 dashboard requirements), the wireframe used for feedback, and the Application Insights performance view.
 
 #### Data Engineering Project Evaluation Report
 <!-- 1200 words -->

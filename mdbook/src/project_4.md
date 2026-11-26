@@ -142,19 +142,34 @@ We will see this tendency for decision trees to over-fit in the analysis later.
 
 ### Evidence
 
-##### Ethical Considerations
+#### Standards that apply to the eTenders ML solution, and why
 
-Training ML models should pay attention to local laws & statutes (i.e. GDPR), ensure the data is used in an ethical way and aim for transparency when it comes to any decisions that are underpinned by any sort of AI or ML training process.
+The eTenders model reads Irish public tender data and recommends which tenders Version 1 should bid on. Each standard below applies for a specific reason, and that reason determines how much effort it deserves.
 
-Version 1 also has a AI Governance framework (Transforming AI Governance, 2025) that goes through a number of discovery steps to ensure directives around AI are adhered to, maintain compliance and ensure any ethical and social implications are made clear to all parties involved.
+| Standard | Type | Why it applies | How I applied it |
+|:---------|:-----|:---------------|:-----------------|
+| UK GDPR and Data Protection Act 2018; EU GDPR [(GDPR, 2016)](#references) | Legal | Version 1 is a UK and Irish company, and tender documents can contain names and contact details of procurement officers | Trained only on tender fields (title, contracting authority, procedure, CPV codes, PDF text), not on personal data. Kept the data inside the project's own database rather than sending it to third parties for training |
+| eTenders terms of use / Office of Government Procurement (OGP) | Legal | Version 1 is registered to access and respond to eTenders, but the terms don't cover onward transmission to third parties | Kept usage to learning and a proof of concept, and identified that OGP permission is needed before any commercial use |
+| EU AI Act [(European Parliament and Council, 2024)](#references) | Legal | Ireland is in the EU, so AI systems used there fall under the Act | A tool that helps a sales team triage tenders isn't in the Act's high-risk categories, so the main obligations are transparency and human oversight rather than conformity assessment |
+| UK AI regulation principles [(DSIT, 2023)](#references) | Ethical | Safety, transparency, fairness, accountability and contestability give a checklist for any AI used in decisions | Recommendations go to a person, not an automatic decision. The model's errors are reported openly (precision, recall, false negatives) and its strongest words and categories are shown, so the sales team can see why |
+| Version 1 AI Governance framework (with Credo AI) | Organisational | Version 1 requires AI work to go through its governance discovery steps | The project would need to pass these steps before rollout beyond a proof of concept |
+| BCS Code of Conduct [(BCS, 2022)](#references) | Professional | As a software engineer I'm expected to act in the public interest, within my competence and with integrity | Was honest about the model's limits (it still misses some bids), and flagged that the AWS database exposure was a security risk rather than hiding it |
 
-##### Regulatory Compliance
+##### Why these standards, and not others
 
-Version 1 (V1) is already signed up to access the eTenders data and respond so there is no part of the proposed usage that prohibits it's use, other than onward transmission to third parties. 
+I applied standards in proportion to the risk. The tender data is mostly public, the model only recommends, and a person makes the bid decision. So GDPR minimisation, transparency and human oversight matter most, while heavier controls such as a full Data Protection Impact Assessment or EU AI Act conformity assessment aren't justified at the proof-of-concept stage. That would change if the model began to process personal data or made decisions without human review.
 
-That said, for this to be more than a proof of concept/demo it would be appropriate to obtain permission from the Office of Government Procurement (OGP) to do anything further. At this stage everything is being used for learning and study, not commercial application.
+##### Communicating the standards to different audiences
 
-However, with this in mind, it's already been proposed internally within V1 to respond to the OGP's question about how AI/ML might help them manage the tender process, increase transparency and modernise how they publish tenders by sharing this project/proof of concept with them. 
+| Audience | What they need to know | How I framed it |
+|:---------|:-------------------|:----------------|
+| Sales team (non-technical) | Can we use this commercially, and can we trust it? | "Not yet commercially: we need OGP permission first. The tool suggests tenders, and you still decide. It misses a small number of bids, so keep an eye on borderline ones." |
+| Developers and architects (technical) | What controls are needed in the build? | Exclude personal data, keep data in our own store, log model versions and metrics, and keep human review in the workflow |
+| Version 1 governance | Is the use case compliant? | Use case, data sources, risk level and the human oversight in place, aligned with the AI Governance discovery steps |
+
+Version 1 has also proposed internally to share this proof of concept with the OGP, in response to their question about how AI/ML might help them manage tenders, increase transparency and modernise how tenders are published.
+
+**THIS NEEDS DOING:** add a screenshot of a completed Version 1 AI Governance discovery assessment, a DPIA screening, or any compliance checklist you've completed for this or a similar AI project. Confirm or adjust the audience framing in the table above.
 
 ## K24: [Pass] Describes how to interpret and implement a design, compliant with functional, non-functional and security requirements
 ### Evidence
@@ -451,6 +466,34 @@ However, running out of time this was abandoned as an approach as it wasn't poss
 ## S7: [Pass] Explains how teams work effectively to produce a digital and technology solution applying relevant organisational theories using up to date awareness of trends and innovations
 ### Evidence
 
+S7 in the apprenticeship standard is: *"Work effectively within teams, leading on appropriate digital technology solution activities."*
+
+#### How I've worked within teams and led activities
+
+| Team context | How the team worked | Activities I led |
+|:-------------|:--------------------|:-----------------|
+| ADO delivery dashboard (Project 6) | Two-week sprints on Azure DevOps boards, with work items tagged functional, non-functional and security. A shared decision log and wiki, sprint reviews with stakeholders, a Product Manager setting priorities and a tester raising bugs in ADO Test Plans | Requirements interviews and AI-generated mock-ups for user feedback; the cloud architecture and Terraform deployment (all commits in the module_6 repository are mine); answering stakeholder concerns during sprint reviews, such as NoSQL querying and scalability |
+| AI-accelerated client delivery (Project 7) | Cross-functional squad (BA, architect, developers, data engineer, QA, DevOps) working through the 5-stage AI co-creation process with human review checkpoints and pipeline quality gates | **THIS NEEDS DOING:** state which activities you led or owned in Project 7 |
+| eTenders (Projects 1, 2 and 4) | Working with the Irish sales team as the customer and the support team as future owners | All technical work as sole developer, and gathering requirements from sales, development and support stakeholders |
+
+##### Lessons on what makes the team effective
+
+- **Visible work beats status meetings:** tagging work items by requirement type in Project 6 meant anyone could check coverage against the specification without asking.
+- **Show, don't describe:** wireframes and mock-ups got faster, clearer feedback than written specifications. In Project 6 that feedback moved the filter view into the first release.
+- **Agree what "done" means early:** in Project 7, non-technical stakeholders saw a working proof of concept in a day and expected production in the same time. Quality gates and checkpoints gave the team a shared, objective definition of ready.
+
+**THIS NEEDS DOING:** add screenshots of real teamwork, for example:
+- pull requests you raised or reviewed (Azure DevOps or GitHub);
+- the Project 6 board or sprint review;
+- a Teams thread or meeting you led;
+- a presentation or lunch-and-learn you gave.
+
+Confirm whether the names shown in the Project 6 dashboard screenshots are real team members or sample data before using them as evidence.
+
+#### Planned team approach for the ML rollout
+
+The rest of this section describes how a team would take the eTenders ML model from prototype to production.
+
 #### Team Collaboration and Communication plan
 
 ##### Collaboration
@@ -613,63 +656,87 @@ Keeping these up-to-date might mean creating your own internal news letter, blog
 
 ### Evidence
 
-##### Ethical Considerations
+K19 explains which standards apply to the eTenders model and why. This section shows standards applied in solutions I've built or worked on, with the reason each control was chosen and how it was explained to technical and non-technical people.
 
-Training ML models should pay attention to local laws & statutes (i.e. GDPR), ensure the data is used in an ethical way and aim for transparency when it comes to any decisions that are underpinned by any sort of AI or ML training process.
+#### Applying standards in practice
 
-Version 1 also has a AI Governance framework (Transforming AI Governance, 2025) that goes through a number of discovery steps to ensure directives around AI are adhered to, maintain compliance and ensure any ethical and social implications are made clear to all parties involved.
+| Standard | Control applied | Project | Justification |
+|:---------|:----------------|:--------|:--------------|
+| UK GDPR: data location and international transfers | All dashboard resources (queue, functions, storage, telemetry) deployed in UK regions inside a UK data residency boundary | Project 6 | Keeping data in the UK avoids international-transfer obligations and meets the client's data location requirement |
+| UK GDPR: security of processing (Article 32); zero trust [(Rose *et al.*, 2020)](#references) | Entra ID sign-in with MFA, UK-only Conditional Access, and an Entra security group so only authorised staff can see the dashboard | Project 6 | Delivery data is internal; MFA and location restrictions reduce the chance of compromised credentials being used from abroad |
+| Professional secret handling (OWASP) | Entra client secret and ingest API key held in Azure Key Vault, not in code or settings; GitHub secrets for the eTenders deployment | Projects 6 and 1 | A secret in source control remains in the git history even after deletion (K11) |
+| UK GDPR: data protection by design (Article 25) | Ward-level authorisation (ADR-004 and ADR-013): users only see their own ward's data, deny by default, and fail closed if the entitlement can't be checked | Project 7 | Councillors' ward data must not be visible across ward boundaries. Failing closed favours confidentiality over availability |
+| OWASP guidance on injection and LLM risks [(OWASP, 2025)](#references) | SQL generated by the LLM is parsed into a syntax tree; only a single `SELECT` is allowed, through a separate read-only database connection (ADR-009) | Project 7 | Prompt injection can make an LLM write harmful SQL; a string check for `SELECT` can be bypassed, so independent controls are layered |
+| Professional standard: test the controls | Unit tests cover invalid tokens, missing attributes, cache expiry and malicious SQL; Trivy and OWASP ZAP scans run in the pipeline | Project 7 | A control that isn't tested can't be relied on |
 
-##### Regulatory Compliance
+##### Explaining the controls to different audiences
 
-Version 1 (V1) is already signed up to access the eTenders data and respond so there is no part of the proposed usage that prohibits it's use, other than onward transmission to third parties. 
+| Control | To a technical architect | To a non-technical product owner or councillor |
+|:--------|:-------------------------|:-----------------------------------------------|
+| Ward isolation | "Global JWT guard, then a ward guard using the Entra custom security attribute from Graph, cached for 15 minutes, failing closed if the entitlement lookup fails." | "You'll only ever see data for your own ward. If the system can't confirm your ward, it shows nothing rather than risk showing someone else's." |
+| SQL guard | "AST parse, single `SELECT` only, read-only connection pool, row-level ward scoping preserved." | "The AI can only read information, never change or delete it, and only within your ward." |
+| UK-only access | "Conditional Access policy with a UK named location and MFA, assigned to the dashboard app registration." | "You can sign in from the UK with your normal work login and phone approval. Sign-ins from abroad are blocked." |
 
-That said, for this to be more than a proof of concept/demo it would be appropriate to obtain permission from the Office of Government Procurement (OGP) to do anything further. At this stage everything is being used for learning and study, not commercial application.
+The cost of these controls was made explicit too. Ward caching means a removed permission can last up to 15 minutes, and the SQL parser adds a dependency. The trade-off was accepted because the data and the AI-generated queries justify stronger controls than an ordinary fixed-query endpoint.
 
-However, with this in mind, it's already been proposed internally within V1 to respond to the OGP's question about how AI/ML might help them manage the tender process, increase transparency and modernise how they publish tenders by sharing this project/proof of concept with them. 
+**THIS NEEDS DOING:** add screenshots of:
+- the Entra ID Conditional Access policy (UK location and MFA) and security group for Project 6;
+- the Terraform or Azure portal showing UK region deployment;
+- the ward guard or SQL AST guard code, or their unit test results, from Project 7.
+
+Confirm which of the Project 7 controls you personally implemented or reviewed.
 
 ## B2: [Pass] Applies relevant legal, ethical, social and professional standards to digital and technology solutions considering both technical and non-technical audiences and in line with organisational guidelines
 ### Evidence
 
-##### How AI and ML integration impacts organisational change
+B2 in the apprenticeship standard is: *"Reliable, objective and capable of both independent and team working."*
 
-As with any new technology a huge factor associated with it's introduction is trust.
+##### Independent working
 
-Primarily, can users rely on what they're being told? Can we assemble a body of evidence in the training of tools like this to prove it will work as intended, save on 'drudge' filtering work and not negatively impact the business?
+The eTenders application is my own end-to-end work. As the sole developer I:
 
-There are many instances where software has been used as a smokescreen for dodging accountability, the Post Office scandal (Lehrer, 2024) being the most egregious recent example. 
+- designed the architecture and wrote the Rust Lambdas, Terraform infrastructure and GitHub Actions deployment;
+- built the Python ETL pipeline (Project 2) and the ML models (this project);
+- made 289 commits to the module_2 repository between May 2025 and January 2026.
 
-Adding AI increases the temptation to simply offload governance entirely to a "black box". Consumers are already abdicating responsibility for major life decisions to AI (‌Dupré, 2025) sometimes very much to their own detriment. Businesses may end up being no different if ethics aren't adhered to.
+When I hit problems I worked through them myself and documented the outcome. For example, the Lambda-to-RDS timeout in November 2025: I diagnosed it, evaluated three networking options and recorded the decision (S12).
 
-To address these issues we can take some concrete steps: -
+##### Reliability
 
-* Making sure that the ML model's workings are explained simply (see Appendix for links to Jupyter Notebooks).
+I make my work dependable by testing and logging it rather than assuming it works:
 
-* Appointing an Owner specifically responsible for the behaviour of the AI/ML aspect of the solution. 
+- An automated unit test suite (Figure B2.1) checks the scraped eTenders format, PDF downloads, CPV code extraction, database schema and business rules.
+- The pipeline logs to a file, which let me find and fix four real defects: PDF extraction errors, server errors, malformed LLM JSON and timeouts (S10, Figures 10–17).
 
-* Adding feedback loops and an update schedule so that, even after it's deployed, it can be re-trained and upgraded. 
+![Test Results](./images/project_2/test_results.png)
+Figure B2.1: eTenders pipeline unit tests passing
 
-##### Scope and Objectives
-The report outlines the various approaches to this problem from an ML/AI point of view, including possible training methods and models, data cleaning steps and most importantly whether the solution achieves is business objectives.
+##### Objectivity
 
-Up-front let's say we need to get a fairly high degree of accuracy but not at the expense of missing out possible multi-million euro tender opportunities. We need to keep an eye on the false negative rate while saving the cost of manual effort to filter out tenders we're not interested in.
+I base decisions on evidence, including when the evidence goes against my own expectations or work:
 
-##### Projected Benefits 
-Having ML and AI provide a 'first look' screening of tenders will save Sales teams time spent on initial screening which translates into focussing only on relevant bids and having more signal & less noise should reduce the chance of missing any opportunities. 
+- **Database selection (Project 2):** I scored Azure SQL, PostgreSQL and Cosmos DB against weighted criteria informed by conversations with stakeholders, instead of picking the database I already knew. PostgreSQL scored 8.6, Azure SQL 8.0 and Cosmos DB 6.6.
+- **Model selection (this project):** I expected decision trees to perform poorly, but tested them anyway and let the precision, recall and learning curves confirm it before moving on. I chose TF-IDF with a linear SVM because it had the fewest false positives, even though SBERT had fewer false negatives at first.
+- **Honest assessment of my own solution (Project 2):** I reported that the eTenders proof of concept's business value didn't justify its support cost, and that my choice of AWS and Rust blocked adoption because Version 1 standardises on Azure. I also stated openly that the database was still exposed to the internet.
 
+##### Accountability for AI decisions
 
-##### Ethical Considerations
+Trust in AI depends on someone being accountable for it. The Post Office scandal (Lehur, 2024) showed the harm when software becomes a smokescreen for avoiding accountability, and people are already handing major decisions to AI to their own detriment (Dupré, 2025). For the eTenders model I recommended:
 
-Training ML models should pay attention to local laws & statutes (i.e. GDPR), ensure the data is used in an ethical way and aim for transparency when it comes to any decisions that are underpinned by any sort of AI or ML training process.
+- explaining how the model works in plain terms, with the notebooks published (see Appendix);
+- appointing a named owner responsible for the model's behaviour;
+- feedback loops and monthly retraining so it stays accurate after deployment.
 
-Version 1 also has a AI Governance framework (Transforming AI Governance, 2025) that goes through a number of discovery steps to ensure directives around AI are adhered to, maintain compliance and ensure any ethical and social implications are made clear to all parties involved.
+##### Team working
 
-##### Regulatory Compliance
+On team projects I work within agreed processes. In Project 6 that meant Azure DevOps boards and sprints, a shared decision log and wiki, sprint reviews with stakeholders, and a tester raising bugs against the requirements. In Project 7 it meant pipeline quality gates and human review checkpoints.
 
-Version 1 (V1) is already signed up to access the eTenders data and respond so there is no part of the proposed usage that prohibits it's use, other than onward transmission to third parties. 
+**THIS NEEDS DOING:** add evidence of team working and peer feedback, for example:
+- screenshots of pull requests you reviewed or had reviewed in Project 6 or 7;
+- a Teams thread where you kept the squad informed during the solo Rust work;
+- feedback from a colleague or manager about your reliability.
 
-That said, for this to be more than a proof of concept/demo it would be appropriate to obtain permission from the Office of Government Procurement (OGP) to do anything further. At this stage everything is being used for learning and study, not commercial application.
-
-However, with this in mind, it's already been proposed internally within V1 to respond to the OGP's question about how AI/ML might help them manage the tender process, increase transparency and modernise how they publish tenders by sharing this project/proof of concept with them. 
+Also describe your personal role on the Project 6 and 7 teams. 
 
 
 #### References
@@ -684,6 +751,18 @@ Loige.co. (2023). Why you should consider Rust for your Lambdas. [online] Availa
 
 ‌‌Otten, N.V. and Otten, N.V. (2024). Decision Trees In ML Complete Guide [How To Tutorial, Examples, 5 Types & Alternatives]. [online] Spot Intelligence. Available at: https://spotintelligence.com/2024/05/22/decision-trees-in-ml/#Advantages_and_Disadvantages_of_Decision_Trees.
 
+BCS (2022). BCS Code of Conduct. [online] BCS, The Chartered Institute for IT. Available at: https://www.bcs.org/membership-and-registrations/become-a-member/bcs-code-of-conduct/ [Accessed 25 Nov. 2026].
+
+DSIT (2023). A pro-innovation approach to AI regulation. [online] Department for Science, Innovation and Technology. Available at: https://www.gov.uk/government/publications/ai-regulation-a-pro-innovation-approach/white-paper [Accessed 25 Nov. 2026].
+
+European Parliament and Council (2024). Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). Official Journal of the European Union. Available at: https://eur-lex.europa.eu/eli/reg/2024/1689/oj [Accessed 25 Nov. 2026].
+
+GDPR (2016). Regulation (EU) 2016/679 (General Data Protection Regulation), as retained in UK law as the UK GDPR alongside the Data Protection Act 2018. Available at: https://www.legislation.gov.uk/eur/2016/679/contents [Accessed 25 Nov. 2026].
+
+OWASP (2025). Query Parameterization Cheat Sheet. Available at: https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html [Accessed 25 Nov. 2026].
+
+Rose, S., Borchert, O., Mitchell, S. and Connelly, S. (2020). Zero Trust Architecture. NIST Special Publication 800-207. Gaithersburg, MD: National Institute of Standards and Technology. Available at: https://doi.org/10.6028/NIST.SP.800-207 [Accessed 25 Nov. 2026].
+
 ‌
 
 ‌
@@ -691,157 +770,35 @@ Loige.co. (2023). Why you should consider Rust for your Lambdas. [online] Availa
 ## B6: [Pass] Explains how teams work effectively to produce a digital and technology solution applying relevant organisational theories using up to date awareness of trends and innovations
 ### Evidence
 
-#### Team Collaboration and Communication plan
+B6 in the apprenticeship standard is: *"Participates in and shares best practice in their organisation, and the wider community for aspects relevant to digital and technology solutions."*
 
-##### Collaboration
-Modern software development now sits on top of a whole tool chain to surface work, encourage transparency and foster communication. In this type of project we'd keep all the code in source control (Git), all the tasks in Jira and run a daily agile-type stand-up to share progress or air any blockers. 
+#### Sharing my work publicly
 
-There's usually a chat app like Slack or Teams for quick threads to tackle particular issues or problems.
+Every piece of work in this portfolio is open source and published, so colleagues and the wider community can read, reuse and learn from it:
 
-Outside the feature development being carried out by developers there would be a Team Lead, nominally set with tasking individuals with work as well as acting as an arbiter on technical direction. Possibly there would be a Software Architect fulfilling this role but if it's a smaller project this might be unnecessary. 
+| Repository | What it shares | Published site |
+|:-----------|:---------------|:---------------|
+| [module_2](https://github.com/robertsweetman/module_2) | Rust AWS Lambdas, Terraform for AWS, GitHub Actions pipelines, ML notebooks and a minimal MCP server for querying PostgreSQL | [robertsweetman.github.io/module_2](https://robertsweetman.github.io/module_2/) |
+| [module_3](https://github.com/robertsweetman/module_3) | Cybersecurity review of a serverless AWS application | [robertsweetman.github.io/module_3](https://robertsweetman.github.io/module_3/) |
+| [module_4](https://github.com/robertsweetman/module_4) | Python ETL and local-LLM enrichment pipeline with unit tests | GitHub Pages site |
+| [module_5](https://github.com/robertsweetman/module_5) | Software transformation plan using DORA, CATWOE and POPIT | [robertsweetman.github.io/module_5](https://robertsweetman.github.io/module_5/) |
+| [module_6](https://github.com/robertsweetman/module_6) | Azure Functions dashboard with Terraform and Entra ID Easy Auth | [robertsweetman.github.io/module_6](https://robertsweetman.github.io/module_6/) |
+| [module_7](https://github.com/robertsweetman/module_7) | Testing strategy, design patterns and ADRs for an AI-accelerated delivery | [robertsweetman.github.io/module_7](https://robertsweetman.github.io/module_7/) |
 
-The Team Lead would also likely interface to the Project Manager who would have overall responsibility for reporting outwards as to the state of the development, especially in relation to time to completion. Their role involves understanding the true state of the project and communicating this to stake-holders. Expectation management is key here, especially if something un-expected comes up and there _might_ be a possible delay. 
+Each repository uses the same reusable pattern: Markdown source, an mdBook site with Mermaid diagrams, and GitHub Actions workflows (`deploy_site.yml` and `generate_pdf.yml`) that publish the site and a PDF on every push. The pattern is itself best practice I'm sharing: documentation as code, version-controlled and published automatically.
 
-You could easily use dashboards to broadcast the current project state, identify key milestones and plot progress along a gantt chart (see below)
+#### Sharing best practice inside the organisation
 
-<style>
-  /* Default for dark themes - white text */
-  .mermaid text {
-    fill: white !important;
-  }
-  .mermaid .taskText, 
-  .mermaid .sectionTitle, 
-  .mermaid .grid text, 
-  .mermaid .tickText,
-  .mermaid .titleText,
-  .mermaid .labelText,
-  .mermaid .loopText,
-  .mermaid .actor text {
-    fill: white !important;
-  }
-  
-  /* Handle mdBook light and rust themes - black text */
-  html.light .mermaid text,
-  html.light .mermaid .taskText,
-  html.light .mermaid .sectionTitle,
-  html.light .mermaid .grid text,
-  html.light .mermaid .tickText,
-  html.light .mermaid .titleText,
-  html.light .mermaid .labelText,
-  html.light .mermaid .loopText,
-  html.light .mermaid .actor text,
-  html.rust .mermaid text,
-  html.rust .mermaid .taskText,
-  html.rust .mermaid .sectionTitle,
-  html.rust .mermaid .grid text,
-  html.rust .mermaid .tickText,
-  html.rust .mermaid .titleText,
-  html.rust .mermaid .labelText,
-  html.rust .mermaid .loopText,
-  html.rust .mermaid .actor text {
-    fill: black !important;
-  }
-  
-  /* Ensure dark themes have white text */
-  html.navy .mermaid text,
-  html.navy .mermaid .taskText,
-  html.navy .mermaid .sectionTitle,
-  html.navy .mermaid .grid text,
-  html.navy .mermaid .tickText,
-  html.navy .mermaid .titleText,
-  html.navy .mermaid .labelText,
-  html.navy .mermaid .loopText,
-  html.navy .mermaid .actor text,
-  html.ayu .mermaid text,
-  html.ayu .mermaid .taskText,
-  html.ayu .mermaid .sectionTitle,
-  html.ayu .mermaid .grid text,
-  html.ayu .mermaid .tickText,
-  html.ayu .mermaid .titleText,
-  html.ayu .mermaid .labelText,
-  html.ayu .mermaid .loopText,
-  html.ayu .mermaid .actor text,
-  html.coal .mermaid text,
-  html.coal .mermaid .taskText,
-  html.coal .mermaid .sectionTitle,
-  html.coal .mermaid .grid text,
-  html.coal .mermaid .tickText,
-  html.coal .mermaid .titleText,
-  html.coal .mermaid .labelText,
-  html.coal .mermaid .loopText,
-  html.coal .mermaid .actor text {
-    fill: white !important;
-  }
-  
-  /* Ensure links and other specific elements have correct colors in light themes */
-  html.light .mermaid .flowchart-link,
-  html.rust .mermaid .flowchart-link {
-    stroke: #333 !important;
-  }
-  
-  /* Ensure links have correct colors in dark themes */
-  html.navy .mermaid .flowchart-link,
-  html.ayu .mermaid .flowchart-link,
-  html.coal .mermaid .flowchart-link {
-    stroke: #ccc !important;
-  }
-  
-  /* Additional styles for better visibility in all themes */
-  .mermaid .grid path {
-    stroke-opacity: 0.5;
-  }
-  .mermaid .today {
-    stroke-width: 2px;
-  }
-</style>
+- **Project 6:** investigations, troubleshooting and architectural decisions were recorded in the Azure DevOps Wiki and decision log, so the next person doesn't have to rediscover them.
+- **Project 7:** testing and design decisions were captured as Architecture Decision Records (ADRs), and Section 5 sets out recommendations for reusing the AI-accelerated process.
 
-```mermaid
-gantt
-    title Prototype
-    dateFormat YYYY-MM-DD
-    axisFormat %b '%y
-    tickInterval 1month
+**THIS NEEDS DOING:** add screenshots and specifics, for example:
+- one of the published GitHub Pages sites (for example module_2);
+- an Azure DevOps Wiki page or ADR you authored;
+- any lunch-and-learn, internal presentation, community-of-practice post or Teams channel post where you shared something;
+- feedback received on any of these.
 
-    Stakeholders Discussion :a1, 2025-07-01, 2w
-    Data Gathering         :a2, after a1, 3w
-    Prototype              :a3, after a2, 5w
-    Stakeholders Review :crit, a4, after a3, 1w
-    Go/No-Go Decision       :crit, milestone, a5, after a4, 0d
-```
-
-```mermaid
-gantt
-    title Development
-    dateFormat YYYY-MM-DD
-    axisFormat %b '%y
-    tickInterval 1month
-
-    Architecture :a1, 2025-10-01, 2w
-    Planning :crit, a2, 2025-10-01, 2w
-    Sprint 1 :a3, after a2, 2w
-    Sprint 2 :a4, after a3, 2w
-    Sprint 3 :a5, after a4, 2w
-    Sprint 4 :a6, after a5, 2w
-```
-
-```mermaid
-gantt
-    title Deployment
-    dateFormat YYYY-MM-DD
-    axisFormat %b '%y
-    tickInterval 1month
-
-    IaC deployment :a1, 2026-01-01, 1w
-    Smoke Test :a2, after a1, 3w
-    Go/No-Go Live :milestone, crit, a3, after a2, 0d
-    Live Trial :a4, after a3, 2w
-    Gather User Feedback :a5, after a4, 2w
-    Update Model :crit, a6, after a5, 2w
-```
-
-There are stage gates following prototype delivery and after the model has been deployed (smoke test) for a number of weeks. This first gate gives stakeholders the opportunity to see how the application would work in theory. The second gate is for developers to check that the solution actually works in practice before 'go-live'. 
-
-Then, once it's been running for two to four weeks updates can be made based on live data and user feedback. Maybe there's some part of the performance that needs tweaking?
+Confirm the module_4 GitHub Pages URL.
 
 ##### Sharing Best Practices
 From my experience within Version 1 the primary way that best practices are shared is via 'lunch and learn' sessions. It's always challenging to pull people's attention from client work so recorded sessions make the information more accessible. 

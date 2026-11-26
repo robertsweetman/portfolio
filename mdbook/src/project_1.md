@@ -138,6 +138,82 @@ Figure 8: Final Application Diagram
 
 As can be seen in this diagram we've removed the two main external security risks, logging into the database over the open internet and sending our AI summary payload out to Anthropic's external facing API. 
 
+##### Implementation and Management
+
+I implemented the database-access part of this design in Terraform in the module_2 repository (robertsweetman, 2025) on 8–9 November 2025.
+
+###### Plan
+
+1. Put the database behind security groups so only the Lambdas and a bastion host can reach port 5432.
+2. Remove public access from the RDS instance.
+3. Replace direct PgAdmin4 access from my laptop with an EC2 bastion host reached through AWS Systems Manager (SSM) Session Manager, so no SSH port is opened.
+
+###### Design (Terraform)
+
+The bastion has no inbound rules at all. It only needs outbound HTTPS to SSM and outbound PostgreSQL inside the VPC:
+
+```hcl
+resource "aws_security_group" "bastion_sg" {
+  name        = "bastion-sg"
+  description = "Security group for bastion host with SSM access"
+  vpc_id      = data.aws_vpc.default.id
+
+  egress {
+    description = "HTTPS outbound for SSM"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "PostgreSQL outbound"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = [data.aws_vpc.default.cidr_block]
+  }
+}
+```
+
+The database security group references the bastion's security group rather than an IP range, so access follows the bastion even if its IP address changes:
+
+```hcl
+  ingress {
+    description     = "PostgreSQL from Bastion"
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion_sg.id]
+  }
+```
+
+The bastion itself is a `t3.micro` Amazon Linux 2 instance with the `AmazonSSMManagedInstanceCore` policy attached through an instance profile. Its user data installs the PostgreSQL client and a connection script.
+
+###### Manage: debugging the change
+
+Removing public access and moving the Lambdas into the VPC broke the pipeline. `postgres_dataload` started timing out:
+
+```text
+Failed to connect to database: error communicating with database: Operation timed out (os error 110)
+```
+
+The root cause was that a Lambda inside a VPC loses its route to the internet, so it could no longer reach SQS, S3 or the Anthropic API. I evaluated three options:
+
+| Option | Monthly cost | Outcome |
+|:-------|:-------------|:--------|
+| Interface VPC endpoints for SQS and Secrets Manager, plus a free S3 gateway endpoint | ~$14.40 | Implemented and tested, but each extra AWS service needs another endpoint, and the `ai_summary` Lambda still needs to reach Anthropic outside AWS |
+| NAT gateway | ~$36 | Rejected: more than the cost of the whole application |
+| Lambdas outside the VPC, with RDS reachable on port 5432 | $0 | Chosen for now |
+
+###### Result and residual risk
+
+The bastion host, SSM access and security-group-referenced rules remain in place, giving a database access route that doesn't depend on the database being public. However, because the Lambdas run outside the VPC with dynamic IP addresses, the database security group still allows port 5432 from `0.0.0.0/0`. This is the critical risk identified in K11.
+
+This is why the proposal above includes moving to AWS Bedrock. Once no Lambda needs to call an external API, all the Lambdas can move into the VPC behind endpoints and the `0.0.0.0/0` rule can be removed.
+
+**THIS NEEDS DOING:** Add screenshots of the AWS console showing postgres-sg inbound rules, bastion-sg, and an SSM Session Manager session on the bastion host.
+
 
 
 <!-- 
@@ -351,15 +427,35 @@ This depends on changing the database connection process to use AWS IAM database
 ## B4: [Pass] Explains how teams work effectively to produce a digital and technology solution applying relevant organisational theories using up to date awareness of trends and innovations
 ### Evidence
 
-##### Role and Project Impact
+B4 in the apprenticeship standard is: *"Commits to continuous professional development; maintaining their knowledge and skills in relation to developments in digital and technology solutions that influence their work."*
 
-The eTenders project (robertsweetman, 2025) has allowed me to really expand my programming skills around AWS, automation, serverless functions and AI/ML. 
+##### What continuous professional development means to me
 
-The project is automatically built in Amazon's cloud (AWS) and relies on a number of secret keys. As the sole developer of this application it's been my responsibility to make sure any secrets or sensitive information doesn't immediately leak because this would allow someone to create their own infrastructure for free in the root AWS account. 
+Continuous professional development (CPD) is the deliberate, ongoing process of identifying the skills my work will need, learning them, applying them to real problems and reflecting on what to do next. It's not a one-off course; it's a cycle of plan, learn, apply and review.
 
-If, for example the Claude API key wasn't in a GitHub secret but had been (mistakenly) included in a commit then someone would be able to use this to pose their own questions to Claude for free. Exposure of some secrets would also potentially allow a bad actor to compromise the project's AWS RDS PostgreSQL database or delete things from it even. 
+My preferred way to learn is by building. Each module of the apprenticeship has its own public GitHub repository with working code and a write-up published as a GitHub Pages mdBook site. Together they form a dated, verifiable record of what I learned and when.
 
-The initial architecture, while developer friendly, now needs changing to enforce security best practice.
+##### CPD record
+
+| When | Repository | What I learned and applied |
+|:-----|:-----------|:---------------------------|
+| May 2025 | [module_2](https://github.com/robertsweetman/module_2) | Started from a plan in the README. On 18 May 2025 I added a link to an open serverless ML course to research "serverless rust options" before writing any code. |
+| May–July 2025 | module_2 | Learned Rust for AWS Lambda, Terraform for AWS (remote S3 state backend, Lambda, IAM, RDS) and GitHub Actions deployment. 225 commits in this period. |
+| June 2025 | module_2 `mcp-server` | Taught myself the Model Context Protocol (MCP) by building a minimal MCP server to query the tenders PostgreSQL database from an IDE. |
+| July–December 2025 | [module_3](https://github.com/robertsweetman/module_3), [module_4](https://github.com/robertsweetman/module_4) | Cybersecurity and data engineering: applied security reviews to my own AWS stack (this project) and built a Python ETL/LLM pipeline (Project 2). |
+| November 2025 | module_2 | Returned to the eTenders infrastructure to work through RDS and VPC endpoint networking, 62 commits that month. |
+| January–March 2026 | [module_5](https://github.com/robertsweetman/module_5) | Software transformation: researched DORA metrics and *Accelerate* (Project 5). |
+| March–June 2026 | [module_6](https://github.com/robertsweetman/module_6) | Moved from AWS to Azure: Terraform with the `azurerm` provider, Azure Functions, Storage and Entra ID for the ADO monitoring dashboard (Project 6). |
+| August–September 2026 | [module_7](https://github.com/robertsweetman/module_7) | Software testing and design patterns; wrote a small Rust `pdf-reader` tool to extract the module brief so I could work with it as text. |
+
+##### How CPD has influenced my work
+
+- **Closing a gap I found myself:** in Project 2 I noted that AWS and Rust conflicted with Version 1's Azure/C# support model. My next infrastructure project (module_6) was built on Azure with Terraform, so the skills I developed match what my organisation actually supports.
+- **Transferring skills:** the Terraform and CI/CD patterns I learned on AWS in module_2 carried directly into the Azure deployment in Project 6 and the pipeline work in Project 7.
+- **Keeping up with new developments:** building an MCP server in June 2025 gave me hands-on experience of a new protocol, which I later proposed as a way to query MoJ data (Project 3) and the ADO dashboard data (Project 6).
+- **Sharing what I learn:** every module write-up is published publicly on GitHub Pages, so others can read and reuse it.
+
+**THIS NEEDS DOING:** Add screenshots of (1) the module_2 GitHub commit history around 18 May 2025, (2) the GitHub contributions graph across the module repos and (3) one of the published GitHub Pages mdBook sites.
 
 ###### Appendix
 

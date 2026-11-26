@@ -974,151 +974,40 @@ TO REACH A:
 ## B1: [Pass] Applies relevant legal, ethical, social and professional standards to digital and technology solutions considering both technical and non-technical audiences and in line with organisational guidelines
 ### Evidence
 
-#### Stakeholder Communication and Professional Practice <!-- 700 words -->
+B1 in the apprenticeship standard is: *"Has a strong work ethic and commitment in order to meet the standards required."*
 
-##### How AI changed the software delivery process
+##### Doing the unglamorous work properly
 
-As mentioned previously, the application was created through an AI-assisted design and delivery process. Historically, requirements would be gathered and a specification refined between a Product Owner and stakeholders before being handed to a development team. Having stakeholders directly involved in product definition via AI introduces new dynamics, not all of them positive.
+- **Labelling training data by hand (Project 4):** supervised learning needed labelled data, and only someone who knew which tenders Version 1 bids on could label it. I manually labelled 2,000+ tender records as bid or no-bid, about 2 hours of careful work, rather than settle for a weaker unsupervised approach.
+- **Seeing a hard problem through (Project 1, S12):** hardening the eTenders database network took 51 commits over 8–10 November 2025, including breaking the pipeline, diagnosing why, and evaluating three fixes. I then documented the residual risk openly rather than leaving it hidden.
+- **Testing and logging my own work (Project 2, S10):** I wrote unit tests and file logging for the ETL pipeline, and used the logs to find and fix four real defects instead of assuming it worked.
 
-###### Positive impacts
+##### Sustained commitment
 
-- Stakeholders are more involved in development, increasing their sense of ownership
-- Requirements are communicated to developers through working code rather than documents
-- Initial discovery can take as little as a day, rather than the weeks of conceptual discussion previously needed to produce a specification
+Alongside client work, I've maintained six public module repositories with 440 commits between May 2025 and September 2026 (B4). Each one includes working code, tests or pipelines, and a published write-up.
 
-##### Four-stage AI-assisted lifecycle
+##### Meeting the standard under deadline pressure (this project)
 
-###### Stage 1: Stakeholder co-creation and proof of concept
+The day before go-live, a refactor that deleted security tokens after use broke the app. `closeDialog()` closed the session before the UI changes were saved, giving a "missing auth token" failure.
 
-- The client data team exports a point-in-time CSV dataset for the AI context.
-- Leadership works with AI co-creation specialists to build a local proof of concept.
-- OpenAI API calls demonstrate conversational interrogation of the data.
-- Stakeholders make design decisions and give live feedback as the interface evolves.
-- The commercial team writes the Statement of Work (SOW), including functional and
-	non-functional requirements, once the proof of concept has established the concept.
+![Dialog Close Error](./images/project_7/dialog_close_error.png)
 
-> **Human-in-the-loop checkpoint 1:** Leadership and client stakeholders decide which
-> prototype behaviour is valuable enough to formalise in the SOW; people, not the AI,
-> remain accountable for product intent.
+*Figure B1.1: the `closeDialog()` call (red) that ran before `OnSuccessCallBack` and needed a hotfix*
 
-###### Stage 2: Engineering the prototype for Azure
+The hotfix moved `closeDialog()` so it ran after `OnSuccessCallBack`, and it was committed the day before go-live rather than shipping a broken release.
 
-- An application platform is established in the client's Azure tenant.
-- The prototype code is imported into a repository and deployment automated.
-- Engineers adapt code that was not cloud-native: PostgreSQL becomes hosted, OpenAI
-	endpoints are replaced by Azure AI Foundry and Entra ID authentication is introduced.
-- A development instance is deployed with controlled team access.
+**THIS NEEDS DOING:** state your personal role in this hotfix: did you spot the defect, diagnose it, write the fix or review it? Add a screenshot of the commit or pull request.
 
-> **Human-in-the-loop checkpoint 2:** Engineers decide how the prototype must change to
-> meet identity, data, hosting and deployment constraints; security and feasibility
-> remain human accountabilities.
+##### Personal standards for AI-generated code
 
-###### Stage 3: AI-assisted implementation and testing
+The hard-coded "May 2025" date that end users spotted showed what happens when nobody reads AI-generated code. The standards I hold myself to are:
 
-- The SOW is converted into Azure DevOps user stories and supplied to the AI harness, which implements requirements and produces unit and functional tests.
-- Developers and QA supervise the implementation loop; QA is the principal human-in-the-loop for test evidence (see [Testing Strategy and Implementation](#testing-strategy-and-implementation)).
-- Product questions return to the client Product Owner rather than being inferred.
-- A test group of end users receives early access and supplies usability feedback.
-- Testing, security and networking evidence is presented to the technical oversight group.
+- read and understand every line of AI-generated code before it goes into a pull request;
+- add or update unit tests with every change, rather than relying on QA to catch problems later;
+- keep quality gates (tests, coverage, Trivy and OWASP ZAP scans) passing, even when a deadline is close;
+- raise risks early and honestly, such as the unrealistic go-live date in this project and the open database port in Project 1.
 
-> **Human-in-the-loop checkpoint 3:** QA assesses generated test evidence, developers
-> review implementation quality, the Product Owner resolves product ambiguity and end
-> users validate whether the application works in its real context.
-
-Early on it became clear that non-desktop browser testing was missing so this was rolled into the manual test cases due to a lack of time to extend the automation into mobile and tablet screen based tests.
-
-###### Stage 4: In-flight Development Collaboration
-
-- Client product owners feature and full application weekly review
-- Feature requests or application changes fed directly to the development team to be implemented by AI
-- Technical oversight rely on AI generated High Level Design docs for checking and approval
-
-> **Human-in-the-loop checkpoint 4:** Stakeholders become an adjunct to the development
-> team and are given a chance give feedback as it goes with client technical 
-> architects and security team members also able ask questions all leading to increased 
-> confidence in the eventual deliverable
-
-This falls firmly into the key agile manifesto principal:
-
-> Working software is the primary measure of progress. (Beck, 2001)
-
-A key piece of feedback here was that in the UI several different types of client jobs appeared with different colour codes. When the data team and product owner saw this they felt it was too confusing and decided to roll all the jobs into one color. 
-
-###### Stage 5: Go/no-go and operational handover
-
-- Stakeholders assess security, monitoring, support requirements, ongoing cost, high-
-	and low-level design, and testing evidence.
-- A human go/no-go decision controls wider enrolment and handover to the support team.
-
-> **Human-in-the-loop checkpoint 5:** Accountable stakeholders accept or reject the
-> residual business, technical and operational risk. AI provides delivery artefacts and
-> evidence but does not authorise production use.
-
-##### Critical evaluation of the communication strategy
-
-###### What I would do differently
-
-The primary communication challenge came from non-technical stakeholders vibe coding the app in the co-creation P.O.C session (Stage 1) and then expecting the same speed of delivery to translate directly into a deployable, cloud based and secure application. 
-
-This lack of realistic understanding of the challenges of production quality, database connected and maintainable software resulted in a high pressure deadline being set by the organisation's CTO to the point where the project plan was being made to fit the pre-set deadline.
-
-
-
-<!--
-LO4 | K8, B1 | 700 words
-
-CONTENT TO COVER:
-- Communication of design decisions and quality outcomes to technical and non-technical stakeholders
-- Evidence of at least two collaborative practices (e.g. peer review, design critique, test result presentation) with reference to their impact on the project
-- Application of professional standards throughout the project
-- Impact of the work on the team or organisation
-
-TO REACH B:
-- Analyse the effectiveness of stakeholder communication and collaborative practice
-- Provide specific examples of how feedback received influenced design or testing decisions
-- Demonstrate sustained commitment to quality throughout the project lifecycle
-- Support approach with credible external evidence (peer-reviewed research, professional standards/frameworks) and explain how it informed audience adaptation and collaborative practices
-
-TO REACH A:
-- Critically evaluate the communication and collaboration strategy as a whole: what worked, what you would do differently, and how your approach reflects the professional standards expected of a senior software engineering practitioner
-- Synthesise evidence from multiple credible sources to justify trade-offs in communication and collaboration strategy
--->
-
-
-##### Recommendations for the future
-
-If this AI-accelerated development process is reused, keep these points in mind:
-
-- Rapid code changes have knock on effects for the developers (stackoverflow, 2026) in terms of stress and psychological safety
-- Complex applications don't suddenly become faster to deliver just because AI is being used and this shouldn't result in abdicating responsibility for managing client expectations around delivery dates
-- AI use must be accompanied by an _increase_ in testing to compensate for the evidence that developers heavy use of AI doesn't guarantee they have paid attention to changes
-
-<!--
-LO3, LO4 | S21, K8, B1 | 600 words
-
-CONTENT TO COVER:
-- Critical evaluation of design decisions made - were they the right choices?
-- Critical evaluation of the testing strategy - was it effective, what did it miss?
-- Assessment of quality improvements achieved and gaps that remain
-- Recommendations for next steps and future iterations
-- Lessons learnt
-
-NOTE: This section draws on both LO3 and LO4 - it should synthesise the whole project,
-not introduce new evidence. Use it to show depth of reflection.
-
-TO REACH B (LO3):
-- Connect testing findings explicitly to the quality improvements sought
-- Show determination, refinement, and adaptation in your approach
-
-TO REACH B (LO4):
-- Show sustained commitment to quality throughout the project lifecycle
-- Apply professional standards with clear awareness of their purpose
-
-TO REACH A:
-- Produce original, professionally convincing conclusions that connect design decisions, testing outcomes, and quality impact across the project as a whole
-- Synthesise evidence from multiple credible sources to justify trade-offs
-- Reflect on how your professional practice shaped outcomes and what you would do differently
--->
+**THIS NEEDS DOING:** confirm these standards reflect your practice, and add a screenshot of a pull request where you applied them (for example, review comments, tests added or a declined change).
 
 
 #### References

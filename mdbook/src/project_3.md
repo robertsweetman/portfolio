@@ -96,6 +96,32 @@ Unlike many other UK Gov departments - the MoJ has a CTO!
 ## K9: [Pass] Describes the concepts and principles of leadership and management as they relate to their role and how they apply them
 ### Evidence
 
+#### Leadership concepts and principles
+
+**Leadership and management are different.** Kotter [(22)](#references) describes management as coping with complexity (planning, budgeting, organising, controlling), while leadership is about coping with change (setting direction, aligning people, motivating and inspiring). Management is covered under K10; this section is about leadership.
+
+| Model | Core principle | When it fits |
+|:------|:---------------|:-------------|
+| Transformational leadership [(23)](#references) | Inspire people with a shared vision; intellectual stimulation, individual consideration, idealised influence and inspirational motivation | Large changes where people need a reason to move, such as the MoJ data access proposal |
+| Servant leadership [(24)](#references) | The leader's first job is to serve the team: remove blockers, develop people and share decision-making | Agile delivery teams; close to the Scrum Master role |
+| Situational leadership [(25)](#references) | Adapt the style (directing, coaching, supporting or delegating) to the competence and commitment of the person and the task | Mixed-experience teams, and work where AI tools change how much guidance people need |
+
+**Leading without authority.** As a Level 6 apprentice software engineer I don't have line-management authority. Technical leadership for me means influencing through expertise and evidence: proposing designs, making trade-offs visible, setting quality standards in my own work and helping others understand technical constraints.
+
+#### How I apply leadership in my role
+
+| Situation | Leadership approach | What I did |
+|:----------|:--------------------|:-----------|
+| eTenders application (Projects 1, 2 and 4) | Self-leadership and ownership | As the sole developer I set the technical direction, owned security of the secrets and infrastructure, and used objective evidence (database weighting, model metrics) to make decisions the sales team could follow |
+| ADO dashboard (Project 6) | Situational: supporting, then directing | Used short interviews and wireframes to bring stakeholders into decisions. When concerns arose (NoSQL querying, scalability), they were answered with evidence and options, such as attaching an MCP server and comparing expected load with real change volumes, rather than authority |
+| AI-accelerated client delivery (Project 7) | Servant and transformational | Argued for human-in-the-loop checkpoints and automated quality gates so AI speed didn't come at the cost of quality, and stated openly that the CTO's deadline was driven by an unrealistic view of AI delivery |
+
+**THIS NEEDS DOING:** confirm your personal role in each row above and replace the general wording with specifics. For example, did you propose the MCP server in Project 6? Which quality gates or checkpoints did you personally push for in Project 7? Add screenshots: PR reviews you gave, an architectural proposal or ADR you wrote, or a Teams thread where you guided a decision.
+
+#### Leadership in the MoJ proposal
+
+The implementation below needs **transformational** leadership from the Executive Board and SLT to make the case for opening justice data, combined with Kotter's change steps to manage the transition (see S8).
+
 #### Implementation
 
 ```mermaid
@@ -149,6 +175,29 @@ flowchart TD
 
 ## K10: [Pass] Describes the concepts and principles of leadership and management as they relate to their role and how they apply them
 ### Evidence
+
+#### Management techniques and theories
+
+Where leadership is about direction and change (K9), management is about getting the work done reliably. Fayol's classic functions of management [(26)](#references), often shortened to plan, organise, lead and control, give a structure for the techniques I use:
+
+| Function | Technique | Principle | Where I've used it |
+|:---------|:----------|:----------|:-------------------|
+| Plan | SMART goals [(27)](#references) | Goals must be Specific, Measurable, Achievable, Relevant and Time-bound so progress can be judged | Project 5: "within 12 months, onboard three teams to the IDP, cut change lead time by 50% and baseline DORA metrics" |
+| Plan | Gantt charts and phased plans | Show sequence, dependencies and critical path | Project 6 delivery timeline; the MoJ plan in S8 |
+| Plan (time management) | Timeboxed sprints and MVP scoping | Fix the time and flex the scope, so delivery stays predictable | Project 6: two-week sprints, with the scope cut to an MVP when stakeholders asked for more |
+| Organise (prioritisation) | MoSCoW | Agree Must, Should, Could and Won't items explicitly, so effort goes to what the goal depends on | Project 5: security baseline, subscription factory and DORA dashboard as Musts; multi-cloud as a Won't |
+| Organise (delegation) | RACI matrix | Exactly one Accountable person per activity; make Responsible, Consulted and Informed explicit | Project 5 stakeholder RACI |
+| Lead and coordinate | Boards, tags and a decision log | Make work and decisions visible to the whole team | Project 6: Azure DevOps boards tagged functional, non-functional and security, plus a wiki decision log |
+| Control (decision-making) | Weighted scoring and cost-benefit analysis | Compare options against agreed, weighted criteria rather than opinion | Project 2: weighted database selection; Project 5: cost-benefit analysis; Project 1: cost of hardening options |
+| Control (risk) | Probability and impact matrix | Rank risks so mitigation effort follows the biggest threats | MoJ risk matrix below; Project 5 risk treatment plan |
+
+##### How I apply these in my role
+
+- **Prioritising feature work against security and technical debt:** I treat security fixes as Must items, not optional extras. In Project 1, I ranked the hardening work using a risk matrix and cost table, and fixed the database access first because it was the highest risk.
+- **Managing my own time on solo work:** on the eTenders application I worked from a prioritised to-do list in the repository README, and broke delivery into small, independently deployable Lambda steps.
+- **Making decisions traceable:** I record significant decisions with their alternatives, such as the Project 6 decision log and the Project 1 VPC options table (S12), so that others can see why and challenge it.
+
+**THIS NEEDS DOING:** add screenshots of the Project 6 Azure DevOps board or sprint backlog (showing the functional, non-functional and security tags), and of any work items you broke down or assigned to others. If you delegated or coordinated work across the team, describe it here.
 
 #### Risks and Mitigation
 
@@ -213,6 +262,53 @@ Personnel
 **[Distinction]** Evaluates the impact of sustainable digital technology practices of their organisation.
 
 ### Evidence
+
+#### Green computing in my own work
+
+Sustainable development in digital technology has environmental, social and economic dimensions. The social side, inclusion and fair access to justice data, is covered in the MoJ analysis below. This section covers the environmental side: green computing.
+
+The Green Software Foundation [(14)](#references) defines green software as software that emits the least carbon possible, and identifies three ways to reduce it:
+
+- **Energy efficiency:** use the least energy for the work done.
+- **Hardware efficiency:** get the most out of the hardware (and its embodied carbon) that has already been built.
+- **Carbon awareness:** do more when electricity is cleaner and less when it's dirtier.
+
+The Foundation also stresses **measurement**: what you can't measure, you can't improve.
+
+##### Applying the principles
+
+| Decision | Project | Principle | Effect |
+|:---------|:--------|:----------|:-------|
+| Serverless AWS Lambdas, run once a day, instead of an always-on server | Project 1 | Hardware efficiency | Compute only runs when there's work; between runs the hardware is shared with other AWS customers rather than idling |
+| Lambdas written in Rust | Project 1 | Energy efficiency | Compiled languages such as Rust and C use far less energy than interpreted languages for the same work [(15)](#references), and the small binaries start quickly |
+| Lambda memory sized per function (256MB for email, 512MB for AI calls, 1024MB for data loading and ML) | Project 1 | Hardware efficiency | Each function reserves only what it needs |
+| TF-IDF with a linear SVM instead of larger embedding or LLM-based models | Project 4 | Energy efficiency | A lightweight model met the business need; it's cheap to retrain monthly and to run on every tender (S11) |
+| Smallest dedicated Azure App Service Plan (B1) with all components in one UK region | Project 6 | Hardware efficiency | One small instance hosts the whole dashboard; co-location avoids cross-region traffic |
+| Cost monitoring with Azure Cost Analysis (about £10.25 a month) | Project 6 | Measurement (proxy) | Cost is a rough proxy for resource use; a variable bill of about 25 pence a month shows the event-driven parts barely consume anything |
+
+![May 2026 costs](./images/project_6/cost_may.png)
+Figure K20.1: Project 6 monthly costs, used as a proxy for resource consumption
+
+##### Trade-offs I accepted
+
+Green choices sometimes conflict with other requirements:
+
+- **Always On in Project 6:** `always_on = true` keeps a worker running even with no users, to meet the 2-second page-load requirement. That trades some energy for performance. At this scale it's one small instance, but for a rarely used internal tool a Consumption plan (if quota allowed) with an occasional cold start would be the greener option.
+- **Local LLM in Project 2:** running Ollama locally avoids API costs, but LLM inference on every PDF is the most energy-intensive step in the pipeline. Truncating input to 4,000 characters (S10) reduced the work done per document.
+- **x86 Lambdas in Project 1:** the Lambdas use the default x86 architecture. AWS promotes its Arm-based Graviton processors as more energy efficient [(16)](#references), so switching architecture would be a low-effort improvement for Rust code.
+
+#### Evaluating Version 1's sustainable technology practices
+
+Version 1's ESG agenda includes environmental sustainability as one of six pillars aligned to the UN Sustainable Development Goals [(17)](#references). Its net zero target is validated by the Science Based Targets initiative (SBTi):
+
+- Cut Scope 1 and 2 emissions by 50%, and Scope 3 emissions by 30%, by 2032 against a 2022 baseline.
+- A 90% absolute reduction across Scopes 1, 2 and 3 by 2045 [(18)](#references).
+
+**Impact and evaluation:**
+
+- **Strength: credible, external targets.** SBTi validation means the targets are checked against climate science rather than self-set. Including Scope 3 matters for a consultancy, because most of its footprint sits in its supply chain, including the cloud services it builds on.
+- **Gap: targets don't reach day-to-day engineering.** In my projects, sustainability was never a stated requirement. Decisions that happened to be green (serverless, small instances, lightweight models) were driven by cost and performance. Nothing measured the carbon of the software we built.
+- **Opportunity: measure what we deliver.** Both clouds provide carbon reporting (the AWS Customer Carbon Footprint Tool and Microsoft's Emissions Impact Dashboard), and the Green Software Foundation's Software Carbon Intensity (SCI) specification gives a per-unit metric [(14)](#references). Adding a carbon or efficiency non-functional requirement, alongside the cost and performance NFRs I already use, would connect Version 1's company-wide targets to the solutions its engineers build for clients.
 
 #### UK Gov Data Maturity Assessment
 
@@ -298,6 +394,36 @@ _Bangladeshi, Pakistani and Black Caribbean groups received significantly longer
 
 ## S8: [Pass] Describes the concepts and principles of leadership and management as they relate to their role and how they apply them
 ### Evidence
+
+S8 in the apprenticeship standard is: *"Apply relevant organisational theories. For example, change management principles, marketing approaches, strategic practice, and IT service management to a digital and technology solutions project."*
+
+#### Organisational theories I've applied
+
+| Area | Theory | Where applied | How it shaped the solution |
+|:-----|:-------|:--------------|:---------------------------|
+| Change management | Kotter's 8-step change model [(21)](#references) | MoJ data access proposal (this project, K9) | Set the order of the rollout: urgency and a guiding coalition (Security and Data and Reporting teams) before any build, then an internal proof of concept as the short-term win, and the vision re-affirmed before public go-live |
+| Strategic practice | CATWOE and POPIT | Council software transformation (Project 5) | CATWOE surfaced the competing worldviews of council stakeholders and turned them into a SMART goal. POPIT, informed by staff interviews, located the problems in process (the CAB) rather than technology alone |
+| Strategic practice | Fishbone (Ishikawa) root cause analysis | Council software transformation (Project 5) | Traced slow delivery, rising costs and risk exposure back to their root causes |
+| IT service management | ITIL v3 compared with ITIL 4 and DORA | Council software transformation (Project 5) | Showed the council's weekly Change Advisory Board (10–20 people, a 2-week change lead time) follows ITIL v3 practice that ITIL 4 has moved beyond. This justified automated change approval through an Internal Developer Platform |
+| Marketing and communication | Elaboration Likelihood Model (ELM) | Council communication plan (Project 5) | Evidence-rich messages for technical audiences (central route), and short outcome-focused messages for executives and finance (peripheral route) |
+
+##### Applying Kotter to the MoJ timeline
+
+The Gantt charts below are the MoJ proposal's delivery plan, structured around Kotter's steps:
+
+| Kotter step | Where it appears in the plan |
+|:------------|:-----------------------------|
+| 1. Create urgency | *Current State* assessment and *Project Brief* |
+| 2. Build a guiding coalition | *Executive Sponsorship* and *Stakeholder Engagement* (marked critical) |
+| 3–4. Form and communicate the vision | *Go/No-Go Decision*, then the *Technical Outline* |
+| 5. Remove obstacles | *Ramp up Resources* and *Investigation* |
+| 6. Generate short-term wins | *POC Development* and *Internal Testing* |
+| 7. Sustain acceleration | *Staff Training*, *Internal Pilot* and *Security Testing* |
+| 8. Anchor the change | *Pilot Review*, *Rollout Go/No-Go Decision*, *Rollout* and ongoing *Assessment* |
+
+Sponsorship and stakeholder engagement are on the critical path because, under Kotter, skipping the coalition is the most common reason change fails. Two Go/No-Go milestones give sponsors explicit points to stop or continue.
+
+**THIS NEEDS DOING:** add a screenshot of a real workplace artefact showing an organisational theory in use. For example, a stakeholder communication tailored by audience, a change request or ADR, or a sprint board where the work was sequenced this way.
 
 #### Timescales for Change
 
@@ -404,7 +530,7 @@ gantt
     Project Brief   :a2, after a1, 4w
     Executive Sponsorship :crit, a2a, after a1, 6w
     Stakeholder Engagement :crit, a2b, after a2, 8w
-    Go/No-Go Decision :milestone, a2c, after a2b
+    Go/No-Go Decision :milestone, a2c, after a2b, 0d
    
     section Plan
     Technical Outline :a3, after a2b, 4w
@@ -428,18 +554,49 @@ gantt
     Internal Pilot   :a2, after a1, 12w
     Security Testing :crit, a3, after a1, 12w
     Pilot Assesment Period :a4, after a3, 12w
-    Pilot Review     :milestone, a5, after a4
+    Pilot Review     :milestone, a5, after a4, 0d
     
     section Rollout
-    Rollout Go/No-Go Decision :milestone, a6, after a4
+    Rollout Go/No-Go Decision :milestone, a6, after a4, 0d
     Rollout      :a7, after a6, 24w
-    Assessment   :milestone, a8, after a7
+    Assessment   :milestone, a8, after a7, 0d
 ```
 
 Assessments will be ongoing to course correct to meet the goals over the long term.
 
 ## B8: [Pass] Explains sustainable development approaches within digital technologies as they relate to their role including diversity and inclusion
 ### Evidence
+
+#### Championing diversity, inclusion and accessibility
+
+B8 asks me to champion diversity and inclusion in my work and make sure the digital solutions I build are accessible. I see three parts to this:
+
+- **Diversity:** the people affected by a solution, and the people building it, differ in background, role, ability and circumstances.
+- **Inclusion:** designing so that those people can take part and are treated fairly, rather than only the majority or the specialists.
+- **Accessibility:** making sure people can actually use the solution, including people with disabilities. The benchmark is the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA [(19)](#references), which UK public sector websites and apps, including MoJ and council clients, must meet under the Public Sector Bodies Accessibility Regulations 2018 [(20)](#references).
+
+##### Inclusion in the MoJ data proposal
+
+The analysis below argues for wider, fairer access to MoJ justice data:
+
+- **Who is excluded today:** only academics who complete a 50-page application can use the linked justice datasets, and only 40 projects were completed in five years.
+- **Who is affected:** published MoJ research shows Black and other ethnic minority defendants experience worse outcomes at several stages, and miscarriage of justice claims are rising, including claims by women and minorities.
+- **What I proposed:** natural-language querying through MCP, with Bedrock Guardrails removing personal data. People don't need SQL or data science skills to ask questions, so journalists, charities and community groups can scrutinise the data, not just specialists.
+- **How success would be measured:** the gap in sentencing, re-offending and conviction outcomes between white and ethnic minority groups, tracked over time.
+
+##### Accessibility in solutions I've worked on
+
+| Solution | What was done | Gap |
+|:---------|:--------------|:----|
+| Project 7 Next.js frontend | When automated tests couldn't check rendering on phones and tablets, QA tested manually on real devices so the app would work for users on phones and tablets | Device and layout testing only; no WCAG checks (contrast, keyboard use, screen readers) were recorded |
+| Project 6 ADO dashboard | Read-only views with a filter page, reviewed by users through wireframes before build | No accessibility review recorded |
+| Project 2 eTenders dashboard | Summary dashboard for the sales team | No accessibility review recorded |
+
+**THIS NEEDS DOING:** run an accessibility check (for example axe DevTools or Lighthouse) against the Project 6 dashboard and/or the Project 7 frontend. Add screenshots of the results and describe what was found and fixed. This should cover at least colour contrast, keyboard navigation, screen reader labels and touch target size on mobile.
+
+##### Championing it in my team
+
+**THIS NEEDS DOING:** add an example of personally raising or advocating for inclusion or accessibility at work. For example, adding accessibility acceptance criteria to user stories or a definition of done, raising it in a review or stand-up, or an inclusive-hiring or mentoring activity. Include a screenshot (work item, PR comment or Teams message).
 
 #### Gap Analysis
 
@@ -583,3 +740,31 @@ flowchart LR
 12. The Equality Trust: Calculating the Cost of Inequality -2023. Available at: [https://media.equality-trust.out.re/uploads/2023/11/ReportCostofInequality-1.pdf](https://media.equality-trust.out.re/uploads/2023/11/ReportCostofInequality-1.pdf) (Accessed 11 Apr. 2025)
 
 13. Criminal Cases Review Commission (2023). Almost 20% Rise in Miscarriage of Justice Claims in the Last Year. Criminal Cases Review Commission. Available at:[https://ccrc.gov.uk/news/ccrc-annual-report-2023/](https://ccrc.gov.uk/news/ccrc-annual-report-2023/). (Accessed 10 Apr 2025).
+
+14. Green Software Foundation (n.d.). Introduction | Learn Green Software. Available at: [https://learn.greensoftware.foundation/introduction/](https://learn.greensoftware.foundation/introduction/) (Accessed 25 Nov 2026).
+
+15. Pereira, R., Couto, M., Ribeiro, F., Rua, R., Cunha, J., Fernandes, J.P. and Saraiva, J. (2017). Energy efficiency across programming languages: how do energy, time, and memory relate? In: Proceedings of the 10th ACM SIGPLAN International Conference on Software Language Engineering (SLE 2017). New York: ACM, pp. 256–267.
+
+16. Amazon Web Services (n.d.). AWS Graviton Processor. Available at: [https://aws.amazon.com/ec2/graviton/](https://aws.amazon.com/ec2/graviton/) (Accessed 25 Nov 2026).
+
+17. Version 1 (2026). Environmental, Social and Governance. Available at: [https://www.version1.com/about-us/environmental-social-governance/](https://www.version1.com/about-us/environmental-social-governance/) (Accessed 25 Nov 2026).
+
+18. Version 1 (2026). Carbon Reduction Plan. Available at: [https://www.version1.com/wp-content/uploads/2026/05/2026-Version-1-Carbon-reduction-plan-006.pdf](https://www.version1.com/wp-content/uploads/2026/05/2026-Version-1-Carbon-reduction-plan-006.pdf) (Accessed 25 Nov 2026).
+
+19. W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. Available at: [https://www.w3.org/TR/WCAG22/](https://www.w3.org/TR/WCAG22/) (Accessed 25 Nov 2026).
+
+20. legislation.gov.uk (2018). The Public Sector Bodies (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018. Available at: [https://www.legislation.gov.uk/uksi/2018/952/contents/made](https://www.legislation.gov.uk/uksi/2018/952/contents/made) (Accessed 25 Nov 2026).
+
+21. Kotter, J.P. (1996). Leading Change. Boston: Harvard Business School Press.
+
+22. Kotter, J.P. (1990). What Leaders Really Do. Harvard Business Review, 68(3), pp. 103–111.
+
+23. Bass, B.M. (1985). Leadership and Performance Beyond Expectations. New York: Free Press.
+
+24. Greenleaf, R.K. (1977). Servant Leadership: A Journey into the Nature of Legitimate Power and Greatness. New York: Paulist Press.
+
+25. Hersey, P. and Blanchard, K.H. (1977). Management of Organizational Behavior: Utilizing Human Resources. 3rd ed. Englewood Cliffs, NJ: Prentice-Hall.
+
+26. Fayol, H. (1949). General and Industrial Management. Translated by C. Storrs. London: Pitman.
+
+27. Doran, G.T. (1981). There's a S.M.A.R.T. way to write management's goals and objectives. Management Review, 70(11), pp. 35–36.

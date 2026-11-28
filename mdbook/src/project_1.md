@@ -152,41 +152,11 @@ I implemented the database-access part of this design in Terraform in the module
 
 The bastion has no inbound rules at all. It only needs outbound HTTPS to SSM and outbound PostgreSQL inside the VPC:
 
-```hcl
-resource "aws_security_group" "bastion_sg" {
-  name        = "bastion-sg"
-  description = "Security group for bastion host with SSM access"
-  vpc_id      = data.aws_vpc.default.id
-
-  egress {
-    description = "HTTPS outbound for SSM"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
-    description = "PostgreSQL outbound"
-    from_port   = 5432
-    to_port     = 5432
-    protocol    = "tcp"
-    cidr_blocks = [data.aws_vpc.default.cidr_block]
-  }
-}
-```
+![bastion security group](./images/project_1/bastion_sg.png)
 
 The database security group references the bastion's security group rather than an IP range, so access follows the bastion even if its IP address changes:
 
-```hcl
-  ingress {
-    description     = "PostgreSQL from Bastion"
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
-    security_groups = [aws_security_group.bastion_sg.id]
-  }
-```
+![bastion_ingress](./images/project_1/bastion_ingress.png)
 
 The bastion itself is a `t3.micro` Amazon Linux 2 instance with the `AmazonSSMManagedInstanceCore` policy attached through an instance profile. Its user data installs the PostgreSQL client and a connection script.
 
@@ -212,9 +182,7 @@ The bastion host, SSM access and security-group-referenced rules remain in place
 
 This is why the proposal above includes moving to AWS Bedrock. Once no Lambda needs to call an external API, all the Lambdas can move into the VPC behind endpoints and the `0.0.0.0/0` rule can be removed.
 
-**THIS NEEDS DOING:** Add screenshots of the AWS console showing postgres-sg inbound rules, bastion-sg, and an SSM Session Manager session on the bastion host.
-
-
+![Commits to improve security and db access](./images/project_1/secure_db_access.png)
 
 <!-- 
 * Based on your analysis, propose strategic enhancements to address identified vulnerabilities
@@ -448,14 +416,18 @@ My preferred way to learn is by building. Each module of the apprenticeship has 
 | March–June 2026 | [module_6](https://github.com/robertsweetman/module_6) | Moved from AWS to Azure: Terraform with the `azurerm` provider, Azure Functions, Storage and Entra ID for the ADO monitoring dashboard (Project 6). |
 | August–September 2026 | [module_7](https://github.com/robertsweetman/module_7) | Software testing and design patterns; wrote a small Rust `pdf-reader` tool to extract the module brief so I could work with it as text. |
 
+![pdf-reader-commit](./images/project_1/pdf-processing.png)
+
 ##### How CPD has influenced my work
 
 - **Closing a gap I found myself:** in Project 2 I noted that AWS and Rust conflicted with Version 1's Azure/C# support model. My next infrastructure project (module_6) was built on Azure with Terraform, so the skills I developed match what my organisation actually supports.
 - **Transferring skills:** the Terraform and CI/CD patterns I learned on AWS in module_2 carried directly into the Azure deployment in Project 6 and the pipeline work in Project 7.
 - **Keeping up with new developments:** building an MCP server in June 2025 gave me hands-on experience of a new protocol, which I later proposed as a way to query MoJ data (Project 3) and the ADO dashboard data (Project 6).
-- **Sharing what I learn:** every module write-up is published publicly on GitHub Pages, so others can read and reuse it.
+- **Sharing what I learn:** every module write-up is published publicly on GitHub Pages, so others can read and reuse it. ![public-page](./images/project_1/published_page.png)
 
-**THIS NEEDS DOING:** Add screenshots of (1) the module_2 GitHub commit history around 18 May 2025, (2) the GitHub contributions graph across the module repos and (3) one of the published GitHub Pages mdBook sites.
+##### Additional evidence
+
+Have been working over a number of years now to learn Rust (programming language) even though it bears no real use in my day-to-day job. I've even attempted to build an AI agent framework ![ragent](./images/project_1/ragent.png) using it. My personal website [robertsweetman.com](https://robertsweetman.com/) is also build using a rust based web framework.
 
 ###### Appendix
 

@@ -53,7 +53,7 @@ Figure S11.5: Predicted probability distribution for bid and no-bid tenders
 
 ##### Predictive analysis: measurable improvement
 
-Acting on that finding, I added the CPV (Common Procurement Vocabulary) codes and "Lot" requirement text extracted from tender PDFs as extra features, then compared the enhanced model with the title-only model.
+Acting on that finding, I added the CPV (Common Procurement Vocabulary) codes and "Lot" requirement text extracted from tender PDFs as extra features, then compared the enhanced model with the title-only model. The CPV codes to look for came from the sales team (Figure K14.1, under K14).
 
 ![Enhanced Content Comparison](./images/project_4/enhanced_content_comparison.png)
 Figure S11.6: Title-only model compared with the PDF-enhanced model
@@ -872,15 +872,26 @@ Different questions need different kinds of data. *Quantitative* methods (counts
 
 No single method was enough. In Project 2, interviews told me the database wasn't delivering business value. In Project 4, the labelled data and model metrics showed the tender titles alone weren't enough, which led me to extract information from the PDFs. In Project 6, interviews and wireframe feedback changed the scope: the filter view moved into the go-live release instead of a later one. Application Insights telemetry then confirmed the built solution met its performance requirement.
 
+##### Example: turning sales feedback into model features
+
+After I demonstrated the work to date to Paul in the Irish sales team, he followed up by email with the CPV (Common Procurement Vocabulary) codes the team looks for when deciding which tenders describe services Version 1 provides.
+
+![Sales team email listing the CPV codes they look for](./images/project_2/sales_requirements.png)
+Figure K14.1: Follow-up email from the sales team after a demo, listing the CPV codes they look for
+
+This qualitative input from a domain expert became a quantitative feature. The codes were captured in `codes.txt` in the module_2 repository. The pipeline then counts and one-hot encodes the matching CPV codes found in each tender's PDF. Adding these features cut missed bid opportunities by nearly a third (S11, Figure S11.6).
+
+Demonstrating something working, rather than asking stakeholders abstract questions, drew out knowledge I wouldn't have known to ask for.
+
 ##### Appraising scraping against the alternatives
 
 | Option | Strengths | Weaknesses |
 |:-------|:----------|:-----------|
 | Reading alert emails (previous process) | No development needed | Manual, slow, unstructured, and held in individual inboxes |
 | Scraping the eTenders website (chosen) | Structured, complete, daily and automated | Fragile if the site changes; mitigated by format tests |
-| Official API or bulk data feed | Most stable, with a documented contract | **THIS NEEDS DOING:** Confirm whether eTenders.gov.ie offered an API or open data feed at the time and why it wasn't used |
+| Official API or bulk data feed | Most stable, with a documented contract | There was no open API available and no plan from the Irish Govt to provide one |
 
-**THIS NEEDS DOING:** Add screenshots or excerpts of interview notes (Project 2 sales/support, Project 5 council staff, Project 6 dashboard requirements), the wireframe used for feedback, and the Application Insights performance view.
+**THIS NEEDS DOING:** Add screenshots or excerpts of interview notes (Project 5 council staff, Project 6 dashboard requirements), the wireframe used for feedback, and the Application Insights performance view.
 
 #### Data Engineering Project Evaluation Report
 <!-- 1200 words -->

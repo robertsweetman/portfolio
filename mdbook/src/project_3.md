@@ -113,10 +113,36 @@ Unlike many other UK Gov departments - the MoJ has a CTO!
 | Situation | Leadership approach | What I did |
 |:----------|:--------------------|:-----------|
 | eTenders application (Projects 1, 2 and 4) | Self-leadership and ownership | As the sole developer I set the technical direction, owned security of the secrets and infrastructure, and used objective evidence (database weighting, model metrics) to make decisions the sales team could follow |
-| ADO dashboard (Project 6) | Situational: supporting, then directing | Used short interviews and wireframes to bring stakeholders into decisions. When concerns arose (NoSQL querying, scalability), they were answered with evidence and options, such as attaching an MCP server and comparing expected load with real change volumes, rather than authority |
-| AI-accelerated client delivery (Project 7) | Servant and transformational | Argued for human-in-the-loop checkpoints and automated quality gates so AI speed didn't come at the cost of quality, and stated openly that the CTO's deadline was driven by an unrealistic view of AI delivery |
+| ADO dashboard (Project 6) | Situational: supporting, then directing | The team used short interviews and wireframes to bring stakeholders into decisions. When concerns arose (NoSQL querying, scalability), they were answered with evidence and options, rather than authority |
+| AI-accelerated client delivery (Project 7) | Servant and transformational | I argued for human-in-the-loop checkpoints and automated quality gates so AI speed didn't come at the cost of quality, and stated openly that the CTO's deadline was driven by an unrealistic view of AI delivery |
 
-**THIS NEEDS DOING:** confirm your personal role in each row above and replace the general wording with specifics. For example, did you propose the MCP server in Project 6? Which quality gates or checkpoints did you personally push for in Project 7? Add screenshots: PR reviews you gave, an architectural proposal or ADR you wrote, or a Teams thread where you guided a decision.
+##### Guiding the team on structure and standards
+
+Without line authority, I guide the team by raising issues early, explaining the reason and asking questions rather than issuing instructions. Three examples from Teams:
+
+**Agreeing how we work together.** To stop the team getting in each other's way, I organised a short "Coordination & where we are" meeting on 29 July 2026. The purpose was stated in the invite: "Just don't want to be falling over each other so let's talk about how we do that". Agreeing who works where, and how changes come together, is cheaper than untangling conflicts later.
+
+![Teams meeting: Coordination and where we are](./images/project_3/coordination_and_where_we_are.png)
+Figure K9.1: A coordination meeting I organised on 29 July 2026 to agree how the team would work without getting in each other's way
+
+**Choosing the identity model.** Before reviewing a change, I checked it used Azure Managed Identities rather than standard Service Principals. Service Principals have secrets that must be stored, rotated and supported, while Managed Identities are handled by Azure. I explained the reason ("they carry a lot of management/support overhead") so the colleague could apply it to future changes, not just this one.
+
+![Teams message about using Managed Identity instead of Service Principals](./images/project_3/managed_identities.png)
+Figure K9.2: Guiding a colleague towards Managed Identities rather than Service Principals (colleague's name redacted)
+
+**Keeping the branching structure healthy.** I noticed the last merge into `main` was over two weeks old and raised it with the team. Long-lived branches drift from `main`, make merges riskier and hide what is actually deployed. DORA research links trunk-based development with short-lived branches to higher delivery performance [(28)](#references). I also asked what was deployed in each subscription, to re-establish a shared view of the environments.
+
+![Teams message about long-running branches](./images/project_3/long_lived_branches.png)
+Figure K9.3: Raising long-running development branches and asking for the current state of each subscription
+
+Both are situational leadership in practice: a light-touch, coaching style with experienced colleagues, giving the reasoning so the standard sticks.
+
+##### How colleagues see my technical leadership
+
+Feedback from a colleague on the Lincolnshire County Council (LCC) application platform describes the same approach from the outside: working with the client's architects to understand their requirements, "confidently articulating his technical vision to the customer", and "strong technical leadership by identifying and resolving critical technical bottlenecks".
+
+![Colleague feedback on the LCC application platform](./images/project_3/feedback_2.png)
+Figure K9.4: Colleague feedback on my contribution to the LCC application platform, including technical leadership and communicating with the customer
 
 #### Leadership in the MoJ proposal
 
@@ -185,7 +211,7 @@ Where leadership is about direction and change (K9), management is about getting
 | Plan | SMART goals [(27)](#references) | Goals must be Specific, Measurable, Achievable, Relevant and Time-bound so progress can be judged | Project 5: "within 12 months, onboard three teams to the IDP, cut change lead time by 50% and baseline DORA metrics" |
 | Plan | Gantt charts and phased plans | Show sequence, dependencies and critical path | Project 6 delivery timeline; the MoJ plan in S8 |
 | Plan (time management) | Timeboxed sprints and MVP scoping | Fix the time and flex the scope, so delivery stays predictable | Project 6: two-week sprints, with the scope cut to an MVP when stakeholders asked for more |
-| Organise (prioritisation) | MoSCoW | Agree Must, Should, Could and Won't items explicitly, so effort goes to what the goal depends on | Project 5: security baseline, subscription factory and DORA dashboard as Musts; multi-cloud as a Won't |
+| Organise (prioritisation) | MoSCoW | Agree Must, Should, Could and Won't items explicitly, so effort goes to what the goal depends on | Project 5: security baseline, subscription factory and DORA dashboard as Musts; multi-cloud as a Won't; LCC App Platform backlog tagged by MoSCoW and SOW scope (S8, Figure S8.1) |
 | Organise (delegation) | RACI matrix | Exactly one Accountable person per activity; make Responsible, Consulted and Informed explicit | Project 5 stakeholder RACI |
 | Lead and coordinate | Boards, tags and a decision log | Make work and decisions visible to the whole team | Project 6: Azure DevOps boards tagged functional, non-functional and security, plus a wiki decision log |
 | Control (decision-making) | Weighted scoring and cost-benefit analysis | Compare options against agreed, weighted criteria rather than opinion | Project 2: weighted database selection; Project 5: cost-benefit analysis; Project 1: cost of hardening options |
@@ -196,8 +222,8 @@ Where leadership is about direction and change (K9), management is about getting
 - **Prioritising feature work against security and technical debt:** I treat security fixes as Must items, not optional extras. In Project 1, I ranked the hardening work using a risk matrix and cost table, and fixed the database access first because it was the highest risk.
 - **Managing my own time on solo work:** on the eTenders application I worked from a prioritised to-do list in the repository README, and broke delivery into small, independently deployable Lambda steps.
 - **Making decisions traceable:** I record significant decisions with their alternatives, such as the Project 6 decision log and the Project 1 VPC options table (S12), so that others can see why and challenge it.
-
-**THIS NEEDS DOING:** add screenshots of the Project 6 Azure DevOps board or sprint backlog (showing the functional, non-functional and security tags), and of any work items you broke down or assigned to others. If you delegated or coordinated work across the team, describe it here.
+- **Monitoring delivery health:** I keep an eye on signals that work is drifting, such as no merges into `main` for over two weeks, and raise them with the team early (Figure K9.3).
+- **Co-ordinated delivery:** I created the 'where are we' meeting which morphed into the ongoing 'Coordination & where we are' channel which was used to managed development team interaction and progress
 
 #### Risks and Mitigation
 
@@ -423,7 +449,19 @@ The Gantt charts below are the MoJ proposal's delivery plan, structured around K
 
 Sponsorship and stakeholder engagement are on the critical path because, under Kotter, skipping the coalition is the most common reason change fails. Two Go/No-Go milestones give sponsors explicit points to stop or continue.
 
-**THIS NEEDS DOING:** add a screenshot of a real workplace artefact showing an organisational theory in use. For example, a stakeholder communication tailored by audience, a change request or ADR, or a sprint board where the work was sequenced this way.
+##### An organisational theory in use: MoSCoW on a live client backlog
+
+MoSCoW isn't only a planning exercise in Project 5. On the Lincolnshire County Council (LCC) App Platform, the Azure DevOps backlog is organised with MoSCoW tags, so the team can filter what has to ship now from what can wait.
+
+![Azure DevOps backlog filtered by MoSCoW tags](./images/project_3/ado_board_tags.png)
+Figure S8.1: The LCC App Platform backlog in Azure DevOps, filtered to Must Have and Should Have user stories and non-functional requirements
+
+The tags go further than the four MoSCoW categories and link prioritisation to the contract and delivery phases:
+- **SOW-Must-Have** and **Out-of-SOW** separate what the Statement of Work commits to from new requests, so scope changes are visible rather than absorbed silently.
+- **Next Phase** and **Later Phase** act as the "Won't have this time" category, keeping deferred ideas on record instead of losing them.
+- **Requirement Gap** flags stories where the requirement isn't clear enough to build yet.
+
+Filtering on these tags gives a shared, objective answer to "what are we delivering in this release?". That matters most under deadline pressure, such as the CTO's go-live date in Project 7.
 
 #### Timescales for Change
 
@@ -592,11 +630,61 @@ The analysis below argues for wider, fairer access to MoJ justice data:
 | Project 6 ADO dashboard | Read-only views with a filter page, reviewed by users through wireframes before build | No accessibility review recorded |
 | Project 2 eTenders dashboard | Summary dashboard for the sales team | No accessibility review recorded |
 
-**THIS NEEDS DOING:** run an accessibility check (for example axe DevTools or Lighthouse) against the Project 6 dashboard and/or the Project 7 frontend. Add screenshots of the results and describe what was found and fixed. This should cover at least colour contrast, keyboard navigation, screen reader labels and touch target size on mobile.
+These gaps are what prompted me to start checking accessibility in my own published work.
 
-##### Championing it in my team
+##### Checking my own work: an accessibility scan of this portfolio
 
-**THIS NEEDS DOING:** add an example of personally raising or advocating for inclusion or accessibility at work. For example, adding accessibility acceptance criteria to user stories or a definition of done, raising it in a review or stand-up, or an inclusive-hiring or mentoring activity. Include a screenshot (work item, PR comment or Teams message).
+In November 2026 I scanned this portfolio's published site against WCAG 2.2 AA using axe-core, the engine behind the accessibility audits in Chrome Lighthouse and axe DevTools. It runs in a headless browser after the Mermaid diagrams have rendered, so it tests what a reader actually sees.
+
+| Issue found | WCAG criterion | Cause | Can I fix it? |
+|:------------|:---------------|:------|:--------------|
+| Link text contrast of 3.66:1, below the 4.5:1 minimum (over 90 links, mostly reference links in Projects 3 and 4) | 1.4.3 Contrast (Minimum) | The theme's link colour (`#2b79a2`) on a light background | Yes: a CSS override for the link colour |
+| An image with empty alt text, so a screen reader announces nothing | 1.1.1 Non-text Content | My own Markdown in Project 1 | Yes: add a description |
+| In dark themes, links distinguished from body text by colour alone | 1.4.1 Use of Color | Theme styling | Yes: underline links |
+| Code blocks that scroll but can't be reached with a keyboard | 2.1.1 Keyboard | mdBook theme | Not without changing the theme |
+| Sidebar links smaller than the 24px minimum touch target, sidebar toggle with invalid ARIA attributes, nested list markup | 2.5.8 Target Size; 4.1.2 Name, Role, Value; 1.3.1 Info and Relationships | mdBook theme | Not directly; would need raising with the mdBook project |
+
+**What I learned:** most issues didn't come from my writing but from the publishing tool. Reusing a framework doesn't make a site accessible by default, so it needs checking like any other part of the solution. The issues I caused myself (missing alt text) are the easiest to prevent, but only if something flags them.
+
+**THIS NEEDS DOING (optional):** the module_7 fixes below (Figures B8.2–B8.4) show the found, fixed and re-tested cycle. To close the loop on this portfolio too, copy `a11y.css` and `a11y.js` from module_7 and add alt text to `serverless_advantages_2.png` in Project 1.
+
+##### Championing it: making the check part of how I publish
+
+All six of my module repositories publish through the same reusable mdBook and GitHub Actions pattern (B6). In November 2026 I added an automated accessibility check to the `deploy_site.yml` workflow in every one of them:
+
+- After the site is built, a script scans every page against WCAG 2.2 AA with axe-core.
+- Issues are reported as warnings with a summary table on the workflow run, and the full report is saved as a downloadable artifact.
+- The check is deliberately **non-blocking**. Most current issues come from the mdBook theme and can't be fixed immediately, so failing the deploy would just get the check switched off. Making issues visible on every deploy keeps accessibility in view and stops new problems I introduce, such as missing alt text, going unnoticed.
+
+![Accessibility check summary on a GitHub Actions deploy run](./images/project_3/ally_report.png)
+Figure B8.1: The accessibility check summary on the module_7 repository's deploy run. The deploy succeeded (green) while still reporting four WCAG 2.2 AA issue types across 7 pages
+
+##### Acting on the findings
+
+I then fixed the module_7 issues the check reported, on 28 November 2026. I didn't wait for the mdBook project to change its theme; instead I added two small override files to the site:
+
+- **`a11y.css`:**
+  - darkens the theme's link colour from 3.66:1 to above the 4.5:1 contrast minimum;
+  - underlines links in running text so they don't rely on colour alone;
+  - makes sidebar links at least 24px tall (WCAG 2.5.8 Target Size).
+- **`a11y.js`:** gives the sidebar toggle a proper button role and keyboard support (Enter and Space). mdBook renders it as a `<label>`, which isn't allowed to carry its ARIA attributes.
+
+![CSS accessibility overrides for the mdBook theme](./images/project_3/mdbook_ally_fix_2.png)
+Figure B8.2: `a11y.css`, fixing link contrast, colour-only links and touch target size
+
+![JavaScript fix for the sidebar toggle](./images/project_3/mdbook_ally_fix_1.png)
+Figure B8.3: `a11y.js`, giving the sidebar toggle a valid button role and keyboard support
+
+The next deploy's accessibility check found no violations across all 7 pages, down from 30 occurrences of four issue types.
+
+![Accessibility check after fixes: no violations found](./images/project_3/ally_report_after_fixes.png)
+Figure B8.4: The module_7 accessibility check after the fixes: no violations found
+
+The fixes are two small files that any of my mdBook sites can reuse, so the same improvement can be applied everywhere the check runs.
+
+Because the check sits in a pattern I reuse, anyone copying my repositories gets it too. That's a small but real way of making accessibility the default rather than an afterthought.
+
+**THIS NEEDS DOING (optional):** raise accessibility acceptance criteria (contrast, keyboard use, alt text) on your current client team's definition of done, and add a screenshot. Describe it as current practice, from the date you raised it.
 
 #### Gap Analysis
 
@@ -768,3 +856,5 @@ flowchart LR
 26. Fayol, H. (1949). General and Industrial Management. Translated by C. Storrs. London: Pitman.
 
 27. Doran, G.T. (1981). There's a S.M.A.R.T. way to write management's goals and objectives. Management Review, 70(11), pp. 35–36.
+
+28. Forsgren, N., Humble, J. and Kim, G. (2018). Accelerate: The Science of Lean Software and DevOps: Building and Scaling High Performing Technology Organizations. Portland, OR: IT Revolution.

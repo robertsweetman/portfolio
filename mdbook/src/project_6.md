@@ -545,12 +545,12 @@ Figure 4: Work Item Schema
 The dashboard was first mocked up by using AI (HTML) to give stakeholders an immediate glimpse as to what they'd be getting. This second round of feedback, driven by looking at something tangible, helped to refine the final design.
 
 ![Overview](./images/project_6/app.png)
-Figure 5: App Overview
+Figure 5: App Overview (populated with sample pipeline data; names, branches and PR numbers are illustrative, as real project data couldn't be shared)
 
 Meets the key functional requirements showing the data from multiple projects in an organisation wide view alongside deployment status per environment.
 
 ![Filter View](./images/project_6/app_filtered.png)
-Figure 6: Filter View
+Figure 6: Filter View (sample data)
 
 Allows users to filter to the service they're interested in and click on links to the repo changelog for a more granular code change view.
 

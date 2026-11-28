@@ -148,7 +148,7 @@ The eTenders model reads Irish public tender data and recommends which tenders V
 
 | Standard | Type | Why it applies | How I applied it |
 |:---------|:-----|:---------------|:-----------------|
-| UK GDPR and Data Protection Act 2018; EU GDPR [(GDPR, 2016)](#references) | Legal | Version 1 is a UK and Irish company, and tender documents can contain names and contact details of procurement officers | Trained only on tender fields (title, contracting authority, procedure, CPV codes, PDF text), not on personal data. Kept the data inside the project's own database rather than sending it to third parties for training |
+| UK GDPR and Data Protection Act 2018; EU GDPR [(GDPR, 2016)](#references) | Legal | Version 1 is a UK and Irish company, and tender documents can contain names and contact details of procurement officers | Trained only on tender fields (title, contracting authority, procedure, CPV codes, PDF text), not on personal data. Kept the training data inside the project's own database. Tender text was sent to the Anthropic API for summaries in Project 1, which the DPIA screening below picks up |
 | eTenders terms of use / Office of Government Procurement (OGP) | Legal | Version 1 is registered to access and respond to eTenders, but the terms don't cover onward transmission to third parties | Kept usage to learning and a proof of concept, and identified that OGP permission is needed before any commercial use |
 | EU AI Act [(European Parliament and Council, 2024)](#references) | Legal | Ireland is in the EU, so AI systems used there fall under the Act | A tool that helps a sales team triage tenders isn't in the Act's high-risk categories, so the main obligations are transparency and human oversight rather than conformity assessment |
 | UK AI regulation principles [(DSIT, 2023)](#references) | Ethical | Safety, transparency, fairness, accountability and contestability give a checklist for any AI used in decisions | Recommendations go to a person, not an automatic decision. The model's errors are reported openly (precision, recall, false negatives) and its strongest words and categories are shown, so the sales team can see why |
@@ -169,7 +169,46 @@ I applied standards in proportion to the risk. The tender data is mostly public,
 
 Version 1 has also proposed internally to share this proof of concept with the OGP, in response to their question about how AI/ML might help them manage tenders, increase transparency and modernise how tenders are published.
 
-**THIS NEEDS DOING:** add a screenshot of a completed Version 1 AI Governance discovery assessment, a DPIA screening, or any compliance checklist you've completed for this or a similar AI project. Confirm or adjust the audience framing in the table above.
+#### Evidence of applying the standards
+
+##### Data minimisation in the data model
+
+The record the pipeline collects and trains on holds tender details only. There are no fields for personal data: `contracting_authority` is an organisation, not a person.
+
+![TenderRecord struct](./images/project_2/TenderRecord.png)
+Figure K19.1: The `TenderRecord` struct used throughout the eTenders pipeline, holding tender details only
+
+Free-text fields (`info` and the PDF text) could still contain a procurement officer's name or email address. That's why the screening below treats incidental personal data as a residual risk, not as zero.
+
+##### Transparency of the model
+
+The UK AI principles call for transparency and contestability. Rather than presenting the model as a black box, I published the words that push a tender towards bid or no-bid, alongside its error rates (S11), so the sales team can see why a tender was recommended and challenge it.
+
+![Push words](./images/project_4/push_words.png)
+Figure K19.2: The words with the most influence on the model's bid or no-bid recommendation
+
+##### DPIA screening (retrospective)
+
+UK GDPR requires a Data Protection Impact Assessment (DPIA) when processing is likely to result in high risk. The ICO publishes screening criteria to decide whether one is needed [(ICO, n.d.)](#references). I completed this screening retrospectively in November 2026 for the eTenders proof of concept.
+
+| ICO screening question | Answer for eTenders | Notes |
+|:-----------------------|:--------------------|:------|
+| Does it make automated decisions with legal or similarly significant effects on people? | No | It recommends tenders to a sales team; a person decides whether to bid |
+| Does it profile or evaluate individuals? | No | It evaluates tenders, not people |
+| Does it process special category or criminal offence data? | No | |
+| Does it process personal data on a large scale? | No | At most, incidental contact details in about 3,000 tender documents |
+| Does it systematically monitor people or publicly accessible areas? | No | |
+| Does it match or combine datasets about individuals? | No | |
+| Does it use innovative technology? | Yes | ML and LLM processing are treated as innovative technology by the ICO, so this criterion applies |
+| Is data shared with third parties? | Yes, in part | Project 1 sent tender text to the Anthropic API for AI summaries. Project 2 moved PDF parsing to a local LLM (Ollama), which keeps the text in-house |
+| Is data transferred outside the UK? | Possibly | AWS resources are in `eu-west-2` (London). Anthropic's processing location would need confirming before production use |
+
+**Outcome:** only one ICO criterion (innovative technology) applies, and no high-risk processing of personal data is involved. A full DPIA isn't required for the proof of concept. The screening must be repeated, and a DPIA carried out, if any of these change:
+- the model starts to process personal data deliberately;
+- it makes decisions without human review;
+- it moves to commercial production, which would also require OGP permission and Version 1's AI Governance discovery steps.
+
+This screening also gave me two concrete actions: confirm data location before production, and prefer the local LLM over external APIs for tender text.
 
 ## K24: [Pass] Describes how to interpret and implement a design, compliant with functional, non-functional and security requirements
 ### Evidence
@@ -473,7 +512,7 @@ S7 in the apprenticeship standard is: *"Work effectively within teams, leading o
 | Team context | How the team worked | Activities I led |
 |:-------------|:--------------------|:-----------------|
 | ADO delivery dashboard (Project 6) | Two-week sprints on Azure DevOps boards, with work items tagged functional, non-functional and security. A shared decision log and wiki, sprint reviews with stakeholders, a Product Manager setting priorities and a tester raising bugs in ADO Test Plans | Requirements interviews and AI-generated mock-ups for user feedback; the cloud architecture and Terraform deployment (all commits in the module_6 repository are mine); answering stakeholder concerns during sprint reviews, such as NoSQL querying and scalability |
-| AI-accelerated client delivery (Project 7) | Cross-functional squad (BA, architect, developers, data engineer, QA, DevOps) working through the 5-stage AI co-creation process with human review checkpoints and pipeline quality gates | **THIS NEEDS DOING:** state which activities you led or owned in Project 7 |
+| AI-accelerated client delivery (Project 7) | Cross-functional squad (BA, architect, developers, data engineer, QA, DevOps) working through the 5-stage AI co-creation process with human review checkpoints and pipeline quality gates | I introduced pipeline gates for checking automated tests had passed so 'bad' builds couldn't be released |
 | eTenders (Projects 1, 2 and 4) | Working with the Irish sales team as the customer and the support team as future owners | All technical work as sole developer, and gathering requirements from sales, development and support stakeholders |
 
 ##### Lessons on what makes the team effective
@@ -482,13 +521,25 @@ S7 in the apprenticeship standard is: *"Work effectively within teams, leading o
 - **Show, don't describe:** wireframes and mock-ups got faster, clearer feedback than written specifications. In Project 6 that feedback moved the filter view into the first release.
 - **Agree what "done" means early:** in Project 7, non-technical stakeholders saw a working proof of concept in a day and expected production in the same time. Quality gates and checkpoints gave the team a shared, objective definition of ready.
 
-**THIS NEEDS DOING:** add screenshots of real teamwork, for example:
-- pull requests you raised or reviewed (Azure DevOps or GitHub);
-- the Project 6 board or sprint review;
-- a Teams thread or meeting you led;
-- a presentation or lunch-and-learn you gave.
+##### Evidence of teamwork and leading activities
 
-Confirm whether the names shown in the Project 6 dashboard screenshots are real team members or sample data before using them as evidence.
+Three Teams screenshots in Project 3 (K9, "Guiding the team on structure and standards") show me leading team activities:
+- **Figure K9.1:** organising a "Coordination & where we are" meeting on 29 July 2026, so the team agreed how to work without falling over each other.
+- **Figure K9.2:** steering a colleague towards Managed Identities rather than Service Principals, and explaining why.
+- **Figure K9.3:** raising that `main` hadn't been merged for over two weeks, and asking for the state of each subscription.
+
+A colleague's feedback on the LCC application platform confirms the collaboration and leadership: working with the client's architects to turn their requirements into the platform, and "identifying and resolving critical technical bottlenecks" to deliver the Phase 1 production release (Project 3, Figure K9.4).
+
+##### Working through the team's pull request process
+
+Changes go into `main` through pull requests, not direct commits. For example, I raised PR 1304 to upgrade the Node.js version the project depends on, which fixed a security issue in the older version. The branch merged into `main` with no conflicts on 5 November.
+
+![Pull request 1304: Node version upgrade](./images/project_4/pr_node_version.png)
+Figure S7.1: A pull request I raised to upgrade the project's Node.js version and fix a security issue
+
+Keeping the runtime up to date is unglamorous maintenance work, but it's how a team stops security debt from building up.
+
+The Project 6 dashboard screenshots use sample data, because the real project data couldn't be shared, so the names in them aren't evidence of my team.
 
 #### Planned team approach for the ML rollout
 
@@ -679,12 +730,33 @@ K19 explains which standards apply to the eTenders model and why. This section s
 
 The cost of these controls was made explicit too. Ward caching means a removed permission can last up to 15 minutes, and the SQL parser adds a dependency. The trade-off was accepted because the data and the AI-generated queries justify stronger controls than an ordinary fixed-query endpoint.
 
-**THIS NEEDS DOING:** add screenshots of:
-- the Entra ID Conditional Access policy (UK location and MFA) and security group for Project 6;
-- the Terraform or Azure portal showing UK region deployment;
-- the ward guard or SQL AST guard code, or their unit test results, from Project 7.
+##### Colleague confirmation
 
-Confirm which of the Project 7 controls you personally implemented or reviewed.
+A colleague's feedback on the Lincolnshire County Council (LCC) platform confirms my part in the security controls: "He implemented authentication and authorization mechanisms in a structured and scalable manner, creating a foundation that can be readily adopted and extended for future projects within the LCC platform ecosystem" (Project 3, Figure K9.4). The same feedback notes that I explained the technical approach to the customer clearly, which is the non-technical audience side of S15.
+
+##### Standards in the original eTenders build (Version 1 GitLab)
+
+The first version of the eTenders Lambda was built in Version 1's own GitLab and AWS account between December 2024 and January 2025, before it moved to my public module_2 repository. Its code shows the same standards applied inside organisational guidelines:
+
+| Standard | What the code shows | Justification |
+|:---------|:--------------------|:--------------|
+| Professional secret handling | The Anthropic API key is stored as a GitLab CI/CD variable and passed to Terraform as `TF_VAR_ai_key`, declared `sensitive = true` so it's hidden in plan output. It never appears in source code, and the local `.env` file is git-ignored | Keeps the key out of the repository and its history (K11) |
+| GDPR: data location | Resources deploy to `eu-west-1` (Ireland), including the S3 bucket holding scraped tender data and PDFs | Irish public tender data stays in the EU |
+| Least privilege, within organisational controls | I drafted a least-privilege IAM policy limited to the project's S3 bucket, with a rule denying any access not over TLS. Version 1's AWS account doesn't allow engineers to create IAM roles (commit "no role creation possible", 28 December 2024), so I removed my IAM code and used the centrally provisioned `ETenders-ScrapingSite` role instead (10 January 2025) | Following the organisation's identity controls instead of working around them |
+| Change control | Every Terraform stage (validate, plan, apply) in the GitLab pipeline runs only when manually triggered | No infrastructure change is applied without a person deciding to apply it |
+
+**Residual risk:** the API key ends up as a plain Lambda environment variable, readable by anyone with console access to the function and stored in Terraform state. AWS Secrets Manager would be the better home. The module_2 rebuild moved the database credentials into Secrets Manager, but the Anthropic key is still an environment variable there, so it remains an open improvement.
+
+![GitLab Terraform pipeline with manual stages and the API key passed as a CI variable](./images/project_4/terraform_secrets_pipeline.png)
+Figure S15.1: The eTenders GitLab pipeline (28 December 2024). Credentials come from CI/CD variables, the API key is passed as `TF_VAR_ai_key`, and every stage is `when: manual`
+
+![variables.tf with the Ireland region and a sensitive API key variable](./images/project_4/variables_region.png)
+Figure S15.2: `variables.tf`, deploying to `eu-west-1` (Ireland) and marking the API key `sensitive = true`
+
+![Commit history: create a role, supply role, remove IAM code](./images/project_4/role_create_then_remove.png)
+Figure S15.3: Commit history showing the IAM role I created being replaced by the centrally supplied role, and my IAM code removed
+
+**THIS NEEDS DOING (optional):** Project 6 Conditional Access or Project 7 guard code screenshots.
 
 ## B2: [Pass] Applies relevant legal, ethical, social and professional standards to digital and technology solutions considering both technical and non-technical audiences and in line with organisational guidelines
 ### Evidence
@@ -731,12 +803,15 @@ Trust in AI depends on someone being accountable for it. The Post Office scandal
 
 On team projects I work within agreed processes. In Project 6 that meant Azure DevOps boards and sprints, a shared decision log and wiki, sprint reviews with stakeholders, and a tester raising bugs against the requirements. In Project 7 it meant pipeline quality gates and human review checkpoints.
 
-**THIS NEEDS DOING:** add evidence of team working and peer feedback, for example:
-- screenshots of pull requests you reviewed or had reviewed in Project 6 or 7;
-- a Teams thread where you kept the squad informed during the solo Rust work;
-- feedback from a colleague or manager about your reliability.
+I also take responsibility for keeping the team coordinated. I organised a coordination meeting so we didn't get in each other's way, and raised long-running branches before they became a problem (Project 3, Figures K9.1 and K9.3).
 
-Also describe your personal role on the Project 6 and 7 teams. 
+##### Peer feedback
+
+Two colleagues have given written feedback on my work:
+- On reliability: "In high-pressure situations, Robert consistently resolved complex technical challenges to deliver quality work on time" (Project 7, Figure B1.1).
+- On team working: "He effectively collaborated with the LCC architects, gathered and understood their requirements, and translated them into a robust base-level platform" (Project 3, Figure K9.4).
+
+Reliability also shows in routine maintenance: I raised a pull request to upgrade the project's Node.js version and fix a security issue (S7, Figure S7.1).
 
 
 #### References
@@ -750,6 +825,8 @@ Lehur, C. (2024). Software failure: UK Post Office’s Misplaced Technology Trus
 Loige.co. (2023). Why you should consider Rust for your Lambdas. [online] Available at: https://loige.co/why-you-should-consider-rust-for-your-lambdas/ [Accessed 7 Jul. 2025].
 
 ‌‌Otten, N.V. and Otten, N.V. (2024). Decision Trees In ML Complete Guide [How To Tutorial, Examples, 5 Types & Alternatives]. [online] Spot Intelligence. Available at: https://spotintelligence.com/2024/05/22/decision-trees-in-ml/#Advantages_and_Disadvantages_of_Decision_Trees.
+
+ICO (n.d.). Data protection impact assessments: when do we need to do a DPIA? [online] Information Commissioner's Office. Available at: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/when-do-we-need-to-do-a-dpia/ [Accessed 28 Nov. 2026].
 
 BCS (2022). BCS Code of Conduct. [online] BCS, The Chartered Institute for IT. Available at: https://www.bcs.org/membership-and-registrations/become-a-member/bcs-code-of-conduct/ [Accessed 25 Nov. 2026].
 
@@ -780,25 +857,24 @@ Every piece of work in this portfolio is open source and published, so colleague
 |:-----------|:---------------|:---------------|
 | [module_2](https://github.com/robertsweetman/module_2) | Rust AWS Lambdas, Terraform for AWS, GitHub Actions pipelines, ML notebooks and a minimal MCP server for querying PostgreSQL | [robertsweetman.github.io/module_2](https://robertsweetman.github.io/module_2/) |
 | [module_3](https://github.com/robertsweetman/module_3) | Cybersecurity review of a serverless AWS application | [robertsweetman.github.io/module_3](https://robertsweetman.github.io/module_3/) |
-| [module_4](https://github.com/robertsweetman/module_4) | Python ETL and local-LLM enrichment pipeline with unit tests | GitHub Pages site |
+| [module_4](https://github.com/robertsweetman/module_4) | Python ETL and local-LLM enrichment pipeline with unit tests | No site; code and notebooks in [module_4/python](https://github.com/robertsweetman/module_4/tree/main/python) |
 | [module_5](https://github.com/robertsweetman/module_5) | Software transformation plan using DORA, CATWOE and POPIT | [robertsweetman.github.io/module_5](https://robertsweetman.github.io/module_5/) |
 | [module_6](https://github.com/robertsweetman/module_6) | Azure Functions dashboard with Terraform and Entra ID Easy Auth | [robertsweetman.github.io/module_6](https://robertsweetman.github.io/module_6/) |
 | [module_7](https://github.com/robertsweetman/module_7) | Testing strategy, design patterns and ADRs for an AI-accelerated delivery | [robertsweetman.github.io/module_7](https://robertsweetman.github.io/module_7/) |
 
-Each repository uses the same reusable pattern: Markdown source, an mdBook site with Mermaid diagrams, and GitHub Actions workflows (`deploy_site.yml` and `generate_pdf.yml`) that publish the site and a PDF on every push. The pattern is itself best practice I'm sharing: documentation as code, version-controlled and published automatically.
+Most of these repositories use the same reusable pattern: Markdown source, an mdBook site with Mermaid diagrams, and GitHub Actions workflows (`deploy_site.yml` and `generate_pdf.yml`) that publish the site and a PDF. The pattern is itself best practice I'm sharing: documentation as code, version-controlled and published automatically.
 
 #### Sharing best practice inside the organisation
 
 - **Project 6:** investigations, troubleshooting and architectural decisions were recorded in the Azure DevOps Wiki and decision log, so the next person doesn't have to rediscover them.
 - **Project 7:** testing and design decisions were captured as Architecture Decision Records (ADRs), and Section 5 sets out recommendations for reusing the AI-accelerated process.
 
-**THIS NEEDS DOING:** add screenshots and specifics, for example:
-- one of the published GitHub Pages sites (for example module_2);
-- an Azure DevOps Wiki page or ADR you authored;
-- any lunch-and-learn, internal presentation, community-of-practice post or Teams channel post where you shared something;
-- feedback received on any of these.
+![Published module_7 site](./images/project_1/published_page.png)
+Figure B6.1: The module_7 write-up published as a GitHub Pages site (also Project 1, Figure 14)
 
-Confirm the module_4 GitHub Pages URL.
+I've also built improvements into the shared pattern itself. In November 2026 I added an automated accessibility check to the deploy workflow in every module repository, and reusable fixes for the issues it found (Project 3, B8, Figures B8.1–B8.4). Anyone reusing the pattern inherits both.
+
+**THIS NEEDS DOING (optional):** an Azure DevOps Wiki page or ADR you authored, or any lunch-and-learn, presentation or Teams channel post where you shared something, with any feedback received.
 
 ##### Sharing Best Practices
 From my experience within Version 1 the primary way that best practices are shared is via 'lunch and learn' sessions. It's always challenging to pull people's attention from client work so recorded sessions make the information more accessible. 

@@ -140,7 +140,10 @@ As can be seen in this diagram we've removed the two main external security risk
 
 ##### Implementation and Management
 
-I implemented the database-access part of this design in Terraform in the module_2 repository (robertsweetman, 2025) on 8–9 November 2025.
+I implemented the database-access part of this design in Terraform in the module_2 repository (robertsweetman, 2025) on 8–9 November 2025, on a dedicated `secure-db-access` branch that was then merged into `main`.
+
+![Commits to improve security and db access](./images/project_1/secure_db_access.png)
+Figure 9: The `secure-db-access` branch in module_2, authored 8 November 2025: deploying security groups, removing public access and adding a security group migration pipeline
 
 ###### Plan
 
@@ -153,10 +156,12 @@ I implemented the database-access part of this design in Terraform in the module
 The bastion has no inbound rules at all. It only needs outbound HTTPS to SSM and outbound PostgreSQL inside the VPC:
 
 ![bastion security group](./images/project_1/bastion_sg.png)
+Figure 10: Terraform for the bastion security group (`security_groups.tf`)
 
 The database security group references the bastion's security group rather than an IP range, so access follows the bastion even if its IP address changes:
 
 ![bastion_ingress](./images/project_1/bastion_ingress.png)
+Figure 11: Database ingress rule allowing PostgreSQL only from the bastion's security group
 
 The bastion itself is a `t3.micro` Amazon Linux 2 instance with the `AmazonSSMManagedInstanceCore` policy attached through an instance profile. Its user data installs the PostgreSQL client and a connection script.
 
@@ -180,9 +185,11 @@ The root cause was that a Lambda inside a VPC loses its route to the internet, s
 
 The bastion host, SSM access and security-group-referenced rules remain in place, giving a database access route that doesn't depend on the database being public. However, because the Lambdas run outside the VPC with dynamic IP addresses, the database security group still allows port 5432 from `0.0.0.0/0`. This is the critical risk identified in K11.
 
+![Fix SG commit diff](./images/project_1/fix_sg.png)
+Figure 12: The "fix SG" commit, which replaced the Lambda security group reference with `0.0.0.0/0` once the Lambdas moved back outside the VPC. The bastion rule (lines 83–89) is unchanged
+
 This is why the proposal above includes moving to AWS Bedrock. Once no Lambda needs to call an external API, all the Lambdas can move into the VPC behind endpoints and the `0.0.0.0/0` rule can be removed.
 
-![Commits to improve security and db access](./images/project_1/secure_db_access.png)
 
 <!-- 
 * Based on your analysis, propose strategic enhancements to address identified vulnerabilities
@@ -416,18 +423,25 @@ My preferred way to learn is by building. Each module of the apprenticeship has 
 | March–June 2026 | [module_6](https://github.com/robertsweetman/module_6) | Moved from AWS to Azure: Terraform with the `azurerm` provider, Azure Functions, Storage and Entra ID for the ADO monitoring dashboard (Project 6). |
 | August–September 2026 | [module_7](https://github.com/robertsweetman/module_7) | Software testing and design patterns; wrote a small Rust `pdf-reader` tool to extract the module brief so I could work with it as text. |
 
-![pdf-reader-commit](./images/project_1/pdf-processing.png)
+![Feature branch for PDF processing in module_2](./images/project_1/pdf-processing.png)
+Figure 13: Learning by building: the `feature/pdf-processing` branch in module_2, working through Rust Lambda build paths, vendored OpenSSL and Terraform deployment
 
 ##### How CPD has influenced my work
 
 - **Closing a gap I found myself:** in Project 2 I noted that AWS and Rust conflicted with Version 1's Azure/C# support model. My next infrastructure project (module_6) was built on Azure with Terraform, so the skills I developed match what my organisation actually supports.
 - **Transferring skills:** the Terraform and CI/CD patterns I learned on AWS in module_2 carried directly into the Azure deployment in Project 6 and the pipeline work in Project 7.
 - **Keeping up with new developments:** building an MCP server in June 2025 gave me hands-on experience of a new protocol, which I later proposed as a way to query MoJ data (Project 3) and the ADO dashboard data (Project 6).
-- **Sharing what I learn:** every module write-up is published publicly on GitHub Pages, so others can read and reuse it. ![public-page](./images/project_1/published_page.png)
+- **Sharing what I learn:** every module write-up is published publicly on GitHub Pages, so others can read and reuse it.
+
+![Published module_7 site](./images/project_1/published_page.png)
+Figure 14: The module_7 write-up published as a GitHub Pages mdBook site
 
 ##### Additional evidence
 
-Have been working over a number of years now to learn Rust (programming language) even though it bears no real use in my day-to-day job. I've even attempted to build an AI agent framework ![ragent](./images/project_1/ragent.png) using it. My personal website [robertsweetman.com](https://robertsweetman.com/) is also build using a rust based web framework.
+I've been learning Rust for a number of years, even though it isn't part of my day-to-day job. I've started building a local-only agentic AI framework in Rust called ragent, and my personal website [robertsweetman.com](https://robertsweetman.com/) is built with a Rust-based web framework.
+
+![ragent README](./images/project_1/ragent.png)
+Figure 15: ragent, a local-only agentic AI framework I'm building in Rust
 
 ###### Appendix
 

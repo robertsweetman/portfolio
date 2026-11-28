@@ -865,7 +865,7 @@ Different questions need different kinds of data. *Quantitative* methods (counts
 | Document extraction | Quantitative and qualitative | CPV codes and requirement text from tender PDFs (Projects 2 and 4) | Titles alone didn't give the model enough information (S11) | 25% of tenders have no PDF; PDFs vary in structure, so an LLM was used for parsing |
 | Stakeholder interviews | Qualitative | eTenders sales, development and support teams (Project 2); council staff for the POPIT analysis (Project 5); 30-minute requirements interviews for the ADO dashboard (Project 6) | Requirements and pain points come from people, and open questions surface problems I wouldn't think to ask about | Small samples and possible bias, so I looked for common threads across interviews before acting |
 | Feedback on mock-ups | Qualitative | AI-generated wireframes for the ADO dashboard (Project 6) | Users react more reliably to something they can see than to a written specification | Feedback is about presentation, not underlying data quality |
-| Application telemetry | Quantitative | Application Insights for the ADO dashboard (Project 6) | Objectively tests the 2-second page-load requirement: P95 API response of 310ms, and 1.6s page load on throttled 3G in Chrome DevTools | Only measures what is instrumented, and needs enough real traffic to be meaningful |
+| Application telemetry | Quantitative | Application Insights for the ADO dashboard (Project 6) and the council AI application (Project 7) | Objectively tests performance requirements: P95 API response of 310ms and 1.6s page load on throttled 3G for Project 6; measured response times per endpoint for Project 7 (Figure K14.2) | Only measures what is instrumented, and needs enough real traffic to be meaningful |
 | Planned user survey | Quantitative and qualitative | Anonymous sales team satisfaction survey (Project 2 rollout plan) | Measures adoption and perceived time saved after go-live | Not yet run; part of the Phase 3 business validation |
 
 ##### How the methods worked together
@@ -883,6 +883,23 @@ This qualitative input from a domain expert became a quantitative feature. The c
 
 Demonstrating something working, rather than asking stakeholders abstract questions, drew out knowledge I wouldn't have known to ask for.
 
+##### Example: telemetry exposing a gap that testing missed
+
+In Project 7, the Statement of Work committed to AI query response times, but performance testing wasn't part of the test strategy (Project 7, S21). Application Insights telemetry from the production API filled that gap with real usage data.
+
+![Application Insights performance view for the Project 7 production API](./images/project_2/app_insights_perf.png)
+Figure K14.2: Application Insights performance over 30 days for the Project 7 production API
+
+Over 30 days the API handled about 2,520 requests with an average duration of 2.88 seconds. The AI endpoints were far slower than everything else:
+
+| Operation | Average duration | Requests |
+|:----------|:-----------------|:---------|
+| `POST /api/ai/briefing` | 42.6s | 7 |
+| `POST /api/ai/road-query` | 40.6s | 18 |
+| All operations | 2.88s | 2,520 |
+
+No interview or survey would have produced these numbers, and users only see "it's slow". Telemetry located the problem precisely in the LLM-backed endpoints, which gives an objective baseline to measure improvements against, such as caching, streaming responses or a faster model. The small number of AI requests also shows the limitation noted in the table: averages over a handful of calls are indicative, not conclusive.
+
 ##### Appraising scraping against the alternatives
 
 | Option | Strengths | Weaknesses |
@@ -890,8 +907,6 @@ Demonstrating something working, rather than asking stakeholders abstract questi
 | Reading alert emails (previous process) | No development needed | Manual, slow, unstructured, and held in individual inboxes |
 | Scraping the eTenders website (chosen) | Structured, complete, daily and automated | Fragile if the site changes; mitigated by format tests |
 | Official API or bulk data feed | Most stable, with a documented contract | There was no open API available and no plan from the Irish Govt to provide one |
-
-**THIS NEEDS DOING:** Add screenshots or excerpts of interview notes (Project 5 council staff, Project 6 dashboard requirements), the wireframe used for feedback, and the Application Insights performance view.
 
 #### Data Engineering Project Evaluation Report
 <!-- 1200 words -->

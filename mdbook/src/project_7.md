@@ -986,17 +986,39 @@ B1 in the apprenticeship standard is: *"Has a strong work ethic and commitment i
 
 Alongside client work, I've maintained six public module repositories with 440 commits between May 2025 and September 2026 (B4). Each one includes working code, tests or pipelines, and a published write-up.
 
+##### What colleagues say
+
+Feedback from a colleague this quarter describes my work on the Councillor application under pressure: "In high-pressure situations, Robert consistently resolved complex technical challenges to deliver quality work on time." When the application needed urgent delivery, I developed the design, approach and methodology in two weeks rather than the estimated two months, and that approach has since been adopted across Lincolnshire County Council's DevOps practice.
+
+![Colleague feedback on the Councillor application](./images/project_3/feedback_1.png)
+Figure B1.1: Colleague feedback on delivering the Councillor application under pressure
+
 ##### Meeting the standard under deadline pressure (this project)
 
 The day before go-live, a refactor that deleted security tokens after use broke the app. `closeDialog()` closed the session before the UI changes were saved, giving a "missing auth token" failure.
 
 ![Dialog Close Error](./images/project_7/dialog_close_error.png)
 
-*Figure B1.1: the `closeDialog()` call (red) that ran before `OnSuccessCallBack` and needed a hotfix*
+*Figure B1.2: the `closeDialog()` call (red) that ran before the save completed and needed a hotfix*
 
-The hotfix moved `closeDialog()` so it ran after `OnSuccessCallBack`, and it was committed the day before go-live rather than shipping a broken release.
+The hotfix moved `closeDialog()` into `onSuccessCallback` so it ran after the save, and it was committed the day before go-live rather than shipping a broken release.
 
-**THIS NEEDS DOING:** state your personal role in this hotfix: did you spot the defect, diagnose it, write the fix or review it? Add a screenshot of the commit or pull request.
+I found, diagnosed and fixed this defect myself. On the morning of 13 August I traced the problem to the LBC001ENT code and explained the root cause to a colleague: the cleanup logic in `useEnhancedUnifiedAuth.ts` runs whenever a component unmounts, but the "Add Subcategory" dialog closed itself as soon as saving started. That unmounted the component, wiped the auth manager, and left the save with no token, so the app returned "no valid access token found".
+
+![Teams discussion of the bug](./images/project_7/bug_discussion.png)
+*Figure B1.3: Explaining the root cause to a colleague on Teams, 13 August*
+
+I then raised PR 999 with the fix, using the same explanation as the description so the reasoning was recorded with the change. My colleague reviewed and completed it the same morning.
+
+![Pull request 999 description](./images/project_7/bug_description.png)
+*Figure B1.4: PR 999, raised by me and completed by a colleague, with the root cause in the description*
+
+The fix changed three files: the dialog now closes through a new `onSuccessCallback` that runs only after the save succeeds, rather than straight away.
+
+![Pull request 999 file changes](./images/project_7/bug_fix_pr.png)
+*Figure B1.5: The change in PR 999: `closeDialog()` moved into `onSuccessCallback`*
+
+I asked whether to share the finding in the main team chat or directly, and followed my colleague's preference. It's a small thing, but it lets someone check the analysis of code they're working on without being put on the spot.
 
 ##### Personal standards for AI-generated code
 
@@ -1005,9 +1027,10 @@ The hard-coded "May 2025" date that end users spotted showed what happens when n
 - read and understand every line of AI-generated code before it goes into a pull request;
 - add or update unit tests with every change, rather than relying on QA to catch problems later;
 - keep quality gates (tests, coverage, Trivy and OWASP ZAP scans) passing, even when a deadline is close;
-- raise risks early and honestly, such as the unrealistic go-live date in this project and the open database port in Project 1.
+- raise risks early and honestly, such as the unrealistic go-live date in this project and the open database port in Project 1;
+- check that changes follow agreed engineering standards before approving them. For example, I checked a change used Managed Identities rather than Service Principals and explained why (Project 3, Figure K9.2).
 
-**THIS NEEDS DOING:** confirm these standards reflect your practice, and add a screenshot of a pull request where you applied them (for example, review comments, tests added or a declined change).
+I apply these through the pull request process. For example, I raised a pull request to upgrade the project's Node.js version, fixing a security issue (Project 4, Figure S7.1).
 
 
 #### References

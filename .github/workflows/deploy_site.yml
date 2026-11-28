@@ -11,29 +11,35 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     permissions:
       contents: write  # To push a branch 
       pages: write  # To push to a GitHub Pages site
       id-token: write # To update the deployment status
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Install latest mdbook
+        env:
+          # Authenticated API calls avoid the anonymous rate limit on shared runners
+          GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(curl 'https://api.github.com/repos/rust-lang/mdbook/releases/latest' | jq -r '.tag_name')
-          url="https://github.com/rust-lang/mdbook/releases/download/${tag}/mdbook-${tag}-x86_64-unknown-linux-gnu.tar.gz"
+          set -euo pipefail
           mkdir -p mdbook
-          curl -sSL $url | tar -xz --directory=./mdbook
+          gh release download --repo rust-lang/mdbook \
+            --pattern 'mdbook-*-x86_64-unknown-linux-gnu.tar.gz' --output - \
+            | tar -xz --directory=./mdbook
           echo ${GITHUB_WORKSPACE}/mdbook >> $GITHUB_PATH
       - name: Install mdbook-mermaid preprocessor
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Get the latest release version
-          LATEST_VERSION=$(curl -s https://api.github.com/repos/badboy/mdbook-mermaid/releases/latest | jq -r '.tag_name')
-          echo "Installing mdbook-mermaid ${LATEST_VERSION}"
-          curl -sSL https://github.com/badboy/mdbook-mermaid/releases/download/${LATEST_VERSION}/mdbook-mermaid-${LATEST_VERSION}-x86_64-unknown-linux-gnu.tar.gz | tar -xz --directory=${GITHUB_WORKSPACE}/mdbook
-          # Ensure the mdbook-mermaid executable is in PATH
-          echo ${GITHUB_WORKSPACE}/mdbook >> $GITHUB_PATH
+          set -euo pipefail
+          gh release download --repo badboy/mdbook-mermaid \
+            --pattern 'mdbook-mermaid-*-x86_64-unknown-linux-gnu.tar.gz' --output - \
+            | tar -xz --directory=${GITHUB_WORKSPACE}/mdbook
           cd mdbook
           # Install mermaid support
           ${GITHUB_WORKSPACE}/mdbook/mdbook-mermaid install .
@@ -41,15 +47,33 @@ jobs:
         run: |
           cd mdbook
           mdbook build
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Accessibility check (non-blocking)
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-package-lock playwright@1 @axe-core/playwright@4
+          npx playwright install --with-deps chromium
+          node .github/scripts/a11y-check.mjs mdbook/book a11y-report.json
+      - name: Upload accessibility report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: accessibility-report
+          path: a11y-report.json
+          if-no-files-found: ignore
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v6
         with:
           enablement: true
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # Upload entire repository
           path: 'mdbook/book'
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

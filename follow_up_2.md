@@ -1,0 +1,102 @@
+# Portfolio Feedback Follow-up 2
+
+## Screenshots to collect
+
+- **Azure Private Endpoint/VNet Integration DNS and latency screenshot** - add to **Project 6 - K16** (pages 149-153).
+- **Live AWS Console or SSM Session Manager connectivity screenshot** - add to **Project 1 - S12** (pages 8-14).
+- **Azure LCC hub/spoke VNet and IaC screenshots** - add to **Project 1 - S12** (pages 8-14).
+- **Risk assessment, bastion security-group, and applied resilience screenshots** - add to **Project 1 - S9** (pages 18-20).
+- **Applied exponential-backoff, dead-letter, retry, magic-byte and fail-closed screenshots** - add to **Project 1 - S9** (pages 18-20), with the specific source evidence cross-mapped from Projects 2, 4 and 7.
+- **Workplace Azure/Terraform commit history or internal learning-record screenshot** - add to **Project 1 - B4** (pages 20-23).
+- **Post-fix pipeline-run log screenshot** - add to **Project 2 - S10** (pages 42-49).
+- **Populated PostgreSQL query/database screenshot** - add to **Project 2 - S10** (pages 42-49).
+- **Screenshot of the repaired `attempt_json_repair()` and `calculate_backoff()` implementation and live execution** - add to **Project 2 - S10** (pages 43-48).
+- **Project 2 notebook, classification report, text-weight, probability, visualisation and dashboard screenshots** - add to **Project 2 - K13** (pages 38-41).
+- **Application Insights or other live data-analysis dashboard screenshot** - add to **Project 2 - S11/K14** (pages 27-38 and 49-62).
+- **Live WCAG/axe-core results and keyboard/screen-reader checks** - add to **Project 3 - B8** (pages 82-87), using the Project 6 dashboard or Project 7 councillor app.
+- **Terraform `memory_size`, Lambda, and dedicated hardware configuration screenshots** - add to **Project 3 - K20** (pages 74-80).
+- **Real change-request, CAB, stakeholder-communication or team decision screenshot** - add to **Project 3 - S8** (pages 79-82).
+- **Live Azure DevOps sprint board, backlog or wiki decision-log screenshot** - add to **Project 3 - K10** (pages 71-74).
+- **Project 6 Azure DevOps board, sprint or Wiki screenshot** - add to **Project 3 - K10** (pages 71-74).
+- **Screenshots showing organisational roles, bespoke/COTS decisions and reusable software implementations** - add to **Project 3 - K7** (pages 63-65).
+- **Screenshots of Project 5 organisational tool selection, existing governance and CI/CD templates** - add to **Project 4 - K6** (pages 92-97).
+- **Stakeholder communication, AI governance artefact, DPIA or compliance email screenshot** - add to **Project 4 - K19** (pages 97-102).
+- **Project 7 or Project 6 D&I and live accessibility-check screenshots** - add to **Project 4 - K19** (pages 97-102).
+- **Project 2 unit-test and live ETL debugging screenshots** - add to **Project 4 - S4** (pages 103-119).
+- **Project 7 React/TypeScript auth-race bug screenshots** - add to **Project 4 - S4** (pages 103-119).
+- **Live pull-request, peer-review, team, pipeline or sprint-review screenshots** - add to **Project 4 - S7** (pages 119-123).
+- **Conditional Access, Key Vault, UK-region and security-group screenshots** - add to **Project 4 - S15** (pages 123-128).
+- **Project 7 ward guard/test and non-technical communication screenshots** - add to **Project 4 - S15** (pages 123-128).
+- **Team-working, PR, Teams and stakeholder/audience screenshots** - add to **Project 4 - B2** (pages 128-132).
+- **Internal Wiki/ADR/Teams evidence** - add to **Project 4 - B6** (pages 133-134).
+- **Conference, webinar, community-interaction or internal-tech-guild screenshot** - add to **Project 1 - B7** (pages 23-26).
+- **LCC live DORA baseline, branch and colleague-feedback screenshots** - add to **Project 5 - S23** (pages 135-145).
+- **Terraform, Entra ID, Key Vault and hardware implementation screenshots** - add to **Project 6 - K24** (pages 156-160).
+- **Legacy technical/socio-technical diagrams or implementation screenshots** - add to **Project 6 - K24** (pages 156-160).
+- **Azure/AWS remote Terraform-state backend screenshot** - add to **Project 6 - K28** (pages 160-163).
+- **ADO Board, Wiki, Test Plans and Git workflow screenshots** - add to **Project 6 - K28** (pages 160-163).
+- **Before/after backlog, revised plan and debugging-log screenshots** - add to **Project 6 - S20** (pages 163-169).
+- **Team collaboration and live PR 999 screenshots** - add to **Project 7 - K8** (pages 172-177).
+- **Project 7 requirements backlog and further design screenshots** - add to **Project 7 - K21** (pages 177-188).
+- **Project 6 wireframe or architecture and Project 4 ML lifecycle screenshots** - cross-map into **Project 7 - K21** (pages 177-188).
+- **Facade code, requirements and debugging screenshots** - add to **Project 7 - K22** (pages 188-195).
+- **Test-first commit and test-result evidence** - add to **Project 7 - K23** (pages 195-197).
+
+- **Application Insights, cost/ROI and S11 outcome screenshots** - cross-map into **Project 7 - S21** (pages 197-203).
+- **Screenshot or written stakeholder evidence showing non-technical audiences understand the legal/ethical/resilience trade-offs** - add to **Project 7 - B1** (pages 203-207).
+
+## Missing red items
+
+- **K12**: Add a crisp definitional explanation of RDBMS vs NoSQL, schemas, ACID, indexing, data gathering, data management and data analysis in an organisational context.
+- **K16**: Replace third-party or high-level network diagrams with live network configuration and DNS/TLS evidence.
+- **S12**: Remove or resolve the remaining `0.0.0.0/0` database exposure and explain the final network-isolation architecture.
+- **S12**: Demonstrate organisational impact or Azure delivery context rather than presenting only a reverted AWS proof of concept.
+- **K11**: Expand the source-code vulnerability discussion to include XSS, race conditions and weak CSP.
+- **S9**: Replace future proposals with applied, tested mitigations and add a risk-assessment and results trail.
+- **S9**: Show post-mitigation execution or log evidence, database protection and the measured reduction in failures.
+- **B4**: Add a concise paragraph explaining how organisational theories show that CPD strengthens the wider team.
+- **K13**: Add a definitional overview of problem framing, cleaning, bias, statistical metrics and diagnostic/predictive/prescriptive analysis.
+- **K13**: Map the Project 2 notebook and dashboard evidence directly into K13; remove the misdirected database-security-only framing.
+- **S10**: Show an end-to-end live run, populated database and completed data-product output rather than only error traces and test snippets.
+- **B8**: Remove the two `THIS NEEDS DOING` notes and establish workplace D&I/action evidence rather than only personal-site accessibility.
+- **K20**: Add a project-level carbon/SCI evaluation rather than relying only on a £0.22 billing chart.
+- **K20**: Cross-map the green-computing evidence with the sustainability and D&I requirements.
+- **S8**: Add explicit leadership vs management concepts and live change-management/ITSM/communication evidence.
+- **S8**: Explain the effect of MoSCoW, backlog tags and ITIL changes on scope negotiations and project outcomes.
+- **K10**: Add direct workplace evidence and explicitly verify that the decision-log, delegation and planning examples describe work that was personally performed.
+- **K7**: Rebuild the section around organisational technology roles, bespoke vs COTS, software design patterns and reusability.
+- **K7**: Add a specific bespoke/COTS decision and reusable architecture examples across projects.
+- **K6**: Explicitly contrast the AWS/Rust proof of concept with Version 1's Microsoft/Azure governance and pre-existing tooling.
+- **K6**: Explain how organisational standards shape each lifecycle stage and add first-party implementation evidence.
+- **K19**: Explicitly include accessibility and diversity standards; add a first-person explanation of legal/ethical choice and proportionality.
+- **K19**: Cross-map the Project 7/S15 organisational compliance evidence and show stakeholder communication.
+- **S4**: Map Project 2 unit testing/debugging and Project 7 auth-race debugging into every S4 verb, including testing and debugging.
+- **S7**: Add explicit organisational/team-effectiveness theories and explain their relationship to the team's observed outcomes.
+- **S7**: Add evidence of peer review.
+- **S15**: Remove the `THIS NEEDS DOING` placeholder and prove all claimed Project 6/7 controls with evidence.
+- **S15**: Explain how non-technical councillors or product owners understood the residual-risk and caching trade-offs.
+- **B2**: Expand the evidence to team working and multi-audience standards, with explicit cross-mapping rather than text-only references.
+- **B6**: Remove the unfinished note and provide evidence of internal best-practice sharing.
+- **B6**: Explain collaboration using organisational theories, not just public/community publication.
+- **B7**: Demonstrate community interaction, conference/webinar engagement or internal guild participation.
+- **B7**: Cross-map existing MCP/ragent, AI pipeline and OWASP ZAP evidence into the B7 section.
+- **B7**: Explain where a researched trend was deliberately rejected.
+- **S23**: Rewrite in the first person and clearly describe how the portfolio owner researches, evaluates and applies professional/academic sources.
+- **S23**: Add personal leadership evidence and a live implementation baseline for the DORA dashboard example.
+- **K24**: Address legacy technical and socio-technical issues, business change, hardware and operating-system considerations.
+- **K24**: Map each functional, non-functional and security requirement to implementation lines or deployed configuration.
+- **K28**: Expand the section to cover branching, merging, conflict resolution, environment promotion, versioning and rollback.
+- **K28**: Provide actual ADO/Git/release-management evidence rather than relying on diagrams and prose.
+- **S20**: Add revised backlog and before/after plan evidence.
+- **S20**: Compare technical response to blockers with stakeholder-led or team-level priority changes and demonstrate impact on project outcomes.
+- **K8**: Apply named organisational/team theories explicitly to the AI-assisted delivery lifecycle.
+- **K8**: Add evidence that the team/squad activities changed team process or project outcomes.
+- **K21**: Add requirements and design-stage evidence and cover at least one additional project context in the lifecycle comparison.
+- **K21**: Correct the Figure 9 coverage caption typo from OWASP to Cobertura.
+- **K22**: Add requirements-stage and systematic debugging artefacts.
+- **K22**: Explain the principles behind the chosen UML/requirements/debugging techniques and link them to actual code or ADR evidence.
+- **K23**: Define Scrum, XP, Waterfall, PRINCE2 and TDD; explain which contexts suit each.
+- **S21**: Rewrite the remaining evaluation in the first person.
+- **S21**: Add post-release outcome evidence and explain how metrics led to architectural or SOW changes.
+- **B1**: Add an explicit paragraph connecting work ethic and testing discipline to protections for non-technical users and public stakeholders.
+- **B1**: State the portfolio owner's personal role in the close-dialog race fix and AI-generated-code review practices.

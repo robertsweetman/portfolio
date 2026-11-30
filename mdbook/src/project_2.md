@@ -332,6 +332,8 @@ We want to build a data product that becomes an invaluable bid preparation, anal
 
 There are 7 data sources when it comes to updating the database, turning it into the commercial backbone of the Sales Process.
 
+This work extends the PostgreSQL data-management evidence in Project 1 K12. The live PgAdmin4 database view demonstrates the data store used for tender pipeline state, while the K13 and S11 sections below show how that data was analysed and used to support the Irish sales team.
+
 The pipeline contains the traditional Extract, Transform & Load stages BUT in fact it's more in-depth, thanks to the introduction of AI.
 
 1. ETL
@@ -871,6 +873,15 @@ Different questions need different kinds of data. *Quantitative* methods (counts
 ##### How the methods worked together
 
 No single method was enough. In Project 2, interviews told me the database wasn't delivering business value. In Project 4, the labelled data and model metrics showed the tender titles alone weren't enough, which led me to extract information from the PDFs. In Project 6, interviews and wireframe feedback changed the scope: the filter view moved into the go-live release instead of a later one. Application Insights telemetry then confirmed the built solution met its performance requirement.
+
+##### Example: structuring an interview for the ADO dashboard
+
+For the Project 6 ADO dashboard, I used a 45-minute stakeholder interview template rather than asking only broad or leading questions. The template separated the stakeholder's role and current cost visibility from the dashboard requirements, governed the format and note-taking, and closed with explicit follow-up actions.
+
+![Stakeholder interview template for ADO dashboards for cost management](./images/project_2/ado_cost_dashboard_stakeholder_interview_template.png)
+Figure K14.3: Stakeholder interview template used to gather structured ADO dashboard requirements
+
+The questions were designed to expose a range of evidence and business consequences: which cost decisions stakeholders made, how Azure spend was attributed to teams and services, what tools or thresholds they used, and which actions would follow from a dashboard. They covered dashboard requirements, governance, security and data constraints, and success criteria without assuming a particular technical solution. This structure made the qualitative interview evidence more comparable and gave it a clear route into the dashboard scope and follow-up work.
 
 ##### Example: turning sales feedback into model features
 

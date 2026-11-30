@@ -149,6 +149,18 @@ TO REACH A:
 ## K21: [Pass] Describes scenarios covering all stages of a development lifecycle, identifying techniques and methods are applied in each case
 ### Evidence
 
+The Project 7 high-level design includes a sequence diagram for the ward dashboard. It records how the browser, identity service, API and database interact, including ward authorisation and per-section error handling:
+
+![Ward dashboard sequence showing browser, Entra ID, API and database interactions](./images/project_7/ward_dashboard_sequence.png)
+
+*Figure K21.1: Ward dashboard sequence from the Project 7 high-level design.*
+
+ADR-001 captures a design-stage decision to migrate the AI service from AWS Bedrock to Azure OpenAI while retaining the existing application interface:
+
+![ADR-001 context and decision for the Azure OpenAI adapter](./images/project_7/adr_001.png)
+
+*Figure K21.2: The provider migration decision and proposed adapter interface.*
+
 #### Quality Diagnosis <!-- 500 words -->
 
 The organisation is seeking to speed up application delivery by leveraging AI in both product design and development. This has knock-on effects for how software quality is guaranteed, changing project delivery timescales and the legacy agile-based (Gitlab, n.d.) app design, governance, coding, testing and change management process. We look at the current process first, to compare it with the new AI-driven approach.
@@ -364,6 +376,10 @@ Code changes must pass through several stages before deployment: -
 7. Grant access to DB from Azure DevOps
 8. Smoke test checks the deployed API and Web endpoints are healthy
 
+![Post-deployment smoke test checking API, web and CORS responses](./images/project_7/smoke_test.png)
+
+*Figure 6a: The smoke test passed its configured checks: the web returned HTTP 200, CORS allowed the web origin, and the API responded with HTTP 404 at its root. This confirms a response, not a successful API business operation.*
+
 This pipeline directly exercises the ADR safeguards from Section 2: unit tests target the SQL AST guard with malformed and multi-statement SQL, and the JWT/ward authorisation chain is tested for cache expiry and cross-division access.
 
 Additionally there's a QA person who checks the AI generated test cases for relevance or issues and is responsible for the overall test process.
@@ -379,6 +395,12 @@ Trivy (Trivy, n.d.) is a Terraform code scanning tool used to look for configura
 ![Trivy security scan results](./images/project_7/trivy_security_results.png)
 
 *Figure 7: Trivy IaC security scan results.*
+
+I've applied the same scan in the LCC platform pipeline, where it's configured to fail on any finding. In this run it stopped a Terraform state storage account without infrastructure encryption from being deployed:
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+
+*Figure 7a: Trivy blocking deployment in the LCC platform pipeline (AZU-0061).*
 
 Where Trivy checks the infrastructure, OWASP ZAP (Severns, 2025) probes the running application itself. It acts as a proxy between a browser and the deployed web app, attacking it the way an external user would — spidering pages, fuzzing inputs and flagging common weaknesses such as missing security headers, cross-site scripting and injection points. This matters because an application can pass code review and still ship an exploitable flaw: a missing header or an unvalidated input only becomes visible once the app is actually running and responding to hostile requests.
 
@@ -409,6 +431,12 @@ Manual testing for different device sizes were added after the Product team poin
 While the original Statement of Work (SOW) contained commitments around page rendering and AI query response time, this wasn't included in the original test strategy. So application performance checking remains a real gap. Engineers did point out the challenge with making performance commitments about a phone based internet connection but it wasn't removed from the SOW.
 
 In summary the pre-existing test approach was such a low bar that any additional application, scanning, smoke or end-to-end testing meant increased confidence in making changes. 
+
+After deployment, the smoke test verified that the API was responding, the web app returned HTTP 200, and CORS allowed the web origin. The API root returned HTTP 404, so this confirms service availability rather than a successful API business operation; the smoke test passed its configured health and CORS checks:
+
+![Successful post-deployment smoke test checking API health, web health and CORS](./images/project_7/smoke_test.png)
+
+*Figure 7c: Post-deployment smoke test passed: API responded, web returned HTTP 200, and CORS allowed the deployed web origin.*
 
 To re-state an earlier point. As AI driven development increases code change frequency, having all these guard rails in place becomes effectively mandatory, especially when developers may not intimately understand all the code since they haven't written it themselves.
 
@@ -474,6 +502,12 @@ flowchart LR
 
 *Figure 4: Principal components and trust boundaries.*
 
+The HLD's sequence diagram complements this component view by showing the order of calls, parallel dashboard requests, the division check and the database response:
+
+![Ward dashboard sequence showing browser, Entra ID, API and database interactions](./images/project_7/ward_dashboard_sequence.png)
+
+*Figure K22.1: Ward dashboard sequence diagram from the Project 7 high-level design.*
+
 The primary coupling is to abstractions supplied by NestJS and to locally defined service APIs, not directly between pages and data stores. 
 
 This improves replaceability and permits tests to inject pool and credential doubles. However,`AiQueryService` coordinates prompt construction, retrieval, SQL execution and response formatting, making it a high-coupling orchestration point. 
@@ -510,6 +544,16 @@ The database module's `buildPoolConfig()` and the OpenAI service's `buildAzureCl
 
 The clearest structural pattern is **Adapter**. `AzureOpenAiService` translates the application's existing `invoke` contract and Anthropic-style tool definitions into Azure OpenAI function calls. Callers therefore remained stable when AWS Bedrock was replaced in refactoring the application to run using Azure Foundry.
 
+ADR-001 sets out the provider migration and the intent to preserve the `invoke()` and `embed()` interfaces; the service screenshot shows the Azure OpenAI adapter and its client configuration:
+
+![ADR-001 context and decision for the Azure OpenAI adapter](./images/project_7/adr_001.png)
+
+*Figure K22.A1: ADR-001's provider migration and adapter decision.*
+
+![Azure OpenAI adapter service and client configuration](./images/project_7/openai_adapter.png)
+
+*Figure K22.A2: Azure OpenAI adapter service and client configuration.*
+
 `AiQueryService` acts as a **Facade**, presenting controllers with one operation while coordinating LLM, knowledge-base and spatial services. 
 
 ##### Quality implications
@@ -539,6 +583,28 @@ Failing closed on an empty cache favours confidentiality over availability, cons
 **Status:** Recommended, reflecting implemented ADR-009. **Context:** A language model can be manipulated through prompt injection, so generated SQL cannot be trusted merely because the user is authenticated. A previous string-prefix `SELECT` check would not reliably detect stacked or disguised statements.
 
 **Decision:** Parse generated SQL into an abstract syntax tree, permit exactly one `SELECT`, execute it through a separately provisioned read-only pool and preserve row level ward scoping. **Alternatives:** prompt instructions alone provide no enforceable boundary; a parser alone can contain defects; and removing natural-language querying would discard its business value. **Consequences and tests:** the parser and second pool add dependency and configuration cost, but independent controls limit impact when one fails. Parameterised application queries should remain the default outside this exception (OWASP, 2025). Tests should include comments, malformed SQL, multiple statements, DDL/DML, CTEs and cross-division attempts, plus a database integration test proving the read-only role cannot write. This is proportionate because the threatened data and AI-generated execution boundary justify stronger controls than ordinary fixed-query endpoints.
+
+ADR-009 records why SQL-injection hardening was brought into scope and the decision to combine an AST check with a read-only database role:
+
+![ADR-009 context and decision for SQL-injection hardening](./images/project_7/adr_009.png)
+
+*Figure K22.2: ADR-009's context and defence-in-depth decision.*
+
+The implementation parses the SQL and checks for exactly one top-level `SELECT`; the accompanying tests exercise rejected write and stacked statements alongside legitimate queries. These are code and test definitions, not evidence that the tests were run or that every SQL risk is covered.
+
+![SQL guard parsing generated SQL and checking for a single SELECT](./images/project_7/sql_guard.png)
+
+*Figure K22.3: SQL AST guard implementing part of ADR-009's defence-in-depth decision.*
+
+![SQL safety tests for write statements, stacked statements and legitimate queries](./images/project_7/sql_tests.png)
+
+*Figure K22.4: Adversarial SQL guard tests and examples of permitted query shapes.*
+
+The ward map's ADR-025 illustrates another design trade-off: a table alternative and non-colour-only cues improve access, while the decision rejects custom per-marker icons because of their performance and maintenance costs.
+
+![ADR-025 accessibility decision, rationale and test requirements](./images/project_7/adr_025_accessibility.png)
+
+*Figure K22.5: Accessibility requirements and trade-offs recorded for the ward map.*
 
 <!--
 LO2 | K22, K23 | 1,100 words
@@ -599,6 +665,12 @@ Trivy (Trivy, n.d.) is a Terraform code scanning tool used to look for configura
 
 *Figure 7: Trivy IaC security scan results.*
 
+I've applied the same scan in the LCC platform pipeline, where it's configured to fail on any finding. In this run it stopped a Terraform state storage account without infrastructure encryption from being deployed:
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+
+*Figure 7a: Trivy blocking deployment in the LCC platform pipeline (AZU-0061).*
+
 Where Trivy checks the infrastructure, OWASP ZAP (Severns, 2025) probes the running application itself. It acts as a proxy between a browser and the deployed web app, attacking it the way an external user would — spidering pages, fuzzing inputs and flagging common weaknesses such as missing security headers, cross-site scripting and injection points. This matters because an application can pass code review and still ship an exploitable flaw: a missing header or an unvalidated input only becomes visible once the app is actually running and responding to hostile requests.
 
 ![OWASP (ZAP) security scan results](./images/project_7/owasp_scanning_report.png)
@@ -658,6 +730,24 @@ TO REACH A:
 
 ## K23: [Pass] Explains the principles of a range of development methods and approaches and the contexts in which they can be applied
 ### Evidence
+
+#### Stage-gate quality control
+
+The pipeline uses a SonarQube quality gate as a release decision point: the scan report is processed, the gate status is checked, and execution succeeds only after the gate passes. This makes the quality decision visible in the pipeline rather than relying on an informal review:
+
+![SonarQube quality gate passed in the pipeline](./images/project_7/stage_gate_governance.png)
+
+*Figure K23.1: SonarQube reports `QUALITY GATE STATUS: PASSED` before the scanner completes successfully.*
+
+#### Scrum backlog and test-driven development
+
+The Azure DevOps work-item list makes the Scrum backlog visible, with ordered user stories and their current states, including items in analysis, to start and team QA:
+
+![Azure DevOps backlog showing ordered user stories and their states](./images/project_7/ado_board.png)
+
+*Figure K23.2: Azure DevOps work-item backlog showing user-story priority and delivery state.*
+
+Test-driven development is also part of the implementation approach in the [az-app-platform-iac repository](/Users/robert.sweetman/Documents/Git/az-app-platform-iac). Together, the backlog, automated quality gate and code-level testing approach show how work is organised and checked as it moves through development.
 
 #### Critical Evaluation and Recommendations <!-- 600 words -->
 
@@ -805,6 +895,16 @@ Trivy (Trivy, n.d.) is a Terraform code scanning tool used to look for configura
 ![Trivy security scan results](./images/project_7/trivy_security_results.png)
 
 *Figure 7: Trivy IaC security scan results.*
+
+I selected and refined this gate myself on the LCC platform pipeline. I added a separate Security Scan stage between Validate and Deploy, pinned and checksum-verified the Trivy version so results are repeatable, and set it to fail on any severity so nothing reaches Terraform Apply until it's fixed:
+
+![LCC platform pipeline with Validate, Security Scan and Deploy stages](./images/project_7/multi-step-pipeline.png)
+
+*Figure 7a: The LCC platform pipeline with Validate, Security Scan and Deploy stages.*
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+
+*Figure 7b: The gate's first outcome: a storage-account encryption finding (AZU-0061) in a shared backend module, which every application subscription inherits, so one fix protects them all.*
 
 Where Trivy checks the infrastructure, OWASP ZAP (Severns, 2025) probes the running application itself. It acts as a proxy between a browser and the deployed web app, attacking it the way an external user would — spidering pages, fuzzing inputs and flagging common weaknesses such as missing security headers, cross-site scripting and injection points. This matters because an application can pass code review and still ship an exploitable flaw: a missing header or an unvalidated input only becomes visible once the app is actually running and responding to hostile requests.
 

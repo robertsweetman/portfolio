@@ -362,6 +362,19 @@ Choosing Azure DevOps means we get integrated access to CI/CD pipelines that can
 
 Dashboards can also be created inside Azure DevOps because of the integrated nature of all these tools to show exactly how teams are performing against the DORA metrics which are predictors for software transformation excellence.
 
+![DORA Metrics for DevOps dashboard](./images/project_5/dora_metrics_for_devops.png)
+Figure S23.1: DORA Metrics for DevOps dashboard illustrating deployment frequency, lead time, change failure rate, mean time to recover and incident trends
+
+I used this dashboard view as an example of how DORA evidence can make software-delivery performance visible to delivery teams and programme stakeholders. It illustrates the four core DORA outcomes and incident trends: deployment frequency shows how often a main-branch build is released successfully, lead time measures the cycle from pull-request creation to merged code in production, change failure rate identifies unsuccessful changes, mean time to recover indicates incident recovery, and the charts show trends rather than isolated averages. The values shown here demonstrate the intended measurement pattern; they should not be presented as verified council performance because this proposal has not yet provided a confirmed live implementation baseline.
+
+The pipeline side of the platform is implemented. I built the platform-core subscription-factory pipeline in Azure DevOps, and added an automated security-scan stage, so changes are validated, scanned and only then deployed:
+
+![LCC platform pipeline with Validate, Security Scan and Deploy stages](./images/project_7/multi-step-pipeline.png)
+Figure S23.2: Live run of the LCC platform-core pipeline I built, with Validate, Security Scan and Deploy stages
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+Figure S23.3: The Trivy stage I added failing a run on a storage-account misconfiguration, before anything was deployed
+
 <!-- 
 Table Section: Methodology (~400 words)
 SDLC, Project Management methods (Agile/Waterfall/Hybrid), and Kanban/JIRA

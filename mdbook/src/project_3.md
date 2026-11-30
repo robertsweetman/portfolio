@@ -93,6 +93,16 @@ block-beta
 
 Unlike many other UK Gov departments - the MoJ has a CTO! 
 
+#### Organisational technology choice: Project 7
+
+The Project 7 Azure migration provides another example of an organisational technology decision. ADR-001 records the move from AWS Bedrock to Azure OpenAI and the decision to retain the application's existing interface through an adapter, reducing changes needed by its callers.
+
+![ADR-001 context and decision for the Azure OpenAI adapter](./images/project_7/adr_001.png)
+Figure K7.1: The provider migration and adapter decision
+
+![Azure OpenAI adapter service and client configuration](./images/project_7/openai_adapter.png)
+Figure K7.2: The adapter service's Azure OpenAI client configuration
+
 ## K9: [Pass] Describes the concepts and principles of leadership and management as they relate to their role and how they apply them
 ### Evidence
 
@@ -335,6 +345,13 @@ Version 1's ESG agenda includes environmental sustainability as one of six pilla
 - **Strength: credible, external targets.** SBTi validation means the targets are checked against climate science rather than self-set. Including Scope 3 matters for a consultancy, because most of its footprint sits in its supply chain, including the cloud services it builds on.
 - **Gap: targets don't reach day-to-day engineering.** In my projects, sustainability was never a stated requirement. Decisions that happened to be green (serverless, small instances, lightweight models) were driven by cost and performance. Nothing measured the carbon of the software we built.
 - **Opportunity: measure what we deliver.** Both clouds provide carbon reporting (the AWS Customer Carbon Footprint Tool and Microsoft's Emissions Impact Dashboard), and the Green Software Foundation's Software Carbon Intensity (SCI) specification gives a per-unit metric [(14)](#references). Adding a carbon or efficiency non-functional requirement, alongside the cost and performance NFRs I already use, would connect Version 1's company-wide targets to the solutions its engineers build for clients.
+
+I've started on this by reviewing Azure's carbon optimisation report rather than relying on cost alone:
+
+![Azure carbon optimisation monthly emissions report](./images/project_6/carbon_scan.png)
+Figure K20.2: Azure carbon optimisation report, November 2025 to August 2026, split into Scope 1, 2 and 3 emissions
+
+The report shows 7,464.1 kgCO2e in total and 614.3 kgCO2e for the last month (up 9.7%). Most of the footprint is Scope 3, the embodied carbon of the shared hardware, which supports choosing hardware-efficient options such as serverless and small shared plans. Monthly emissions fell from about 886 kgCO2e to 443 kgCO2e between December 2025 and May 2026, then rose again from July 2026 as Scope 2 (electricity) emissions appeared. Azure identifies only 6.4 kgCO2e a month of potential reductions, so the larger gains come from design decisions rather than tuning.
 
 #### UK Gov Data Maturity Assessment
 
@@ -626,11 +643,23 @@ The analysis below argues for wider, fairer access to MoJ justice data:
 
 | Solution | What was done | Gap |
 |:---------|:--------------|:----|
-| Project 7 Next.js frontend | When automated tests couldn't check rendering on phones and tablets, QA tested manually on real devices so the app would work for users on phones and tablets | Device and layout testing only; no WCAG checks (contrast, keyboard use, screen readers) were recorded |
+| Project 7 Next.js frontend | QA tested rendering on real devices; ADR-025 also defines accessibility requirements for the ward map and its test suite includes an assistive-technology assertion | Live WCAG scan and keyboard/screen-reader results are still needed |
 | Project 6 ADO dashboard | Read-only views with a filter page, reviewed by users through wireframes before build | No accessibility review recorded |
 | Project 2 eTenders dashboard | Summary dashboard for the sales team | No accessibility review recorded |
 
-These gaps are what prompted me to start checking accessibility in my own published work.
+##### Accessibility in the Project 7 ward map
+
+ADR-025 records the decision to provide a screen-reader-navigable table alongside the map, keyboard-operable controls and priority cues that do not rely on colour alone. It also specifies accessibility checks for changes to the map:
+
+![ADR-025 accessibility decision, rationale and test requirements](./images/project_7/adr_025_accessibility.png)
+Figure B8.W1: Project 7's accessibility decision for the ward map
+
+The test below checks that a map-layer toggle exposes its pressed state to assistive technology through `aria-pressed`:
+
+![Map test checking the aria-pressed state of a layer toggle](./images/project_7/assistive_tests.png)
+Figure B8.W2: Project 7 test asserting the accessible state of a map toggle
+
+This is evidence of a test definition, not a test result or a complete WCAG assessment. Live axe-core, keyboard and screen-reader checks remain necessary.
 
 ##### Checking my own work: an accessibility scan of this portfolio
 

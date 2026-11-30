@@ -135,7 +135,7 @@ The networking design must balance UK residency, secure access, and low-latency 
 ![Resource map](./images/project_6/resource_map.png)
 Figure 2: Azure Resource Map shows:
 
-<!-- Figure numbering convention: Fig 1 (mermaid arch), Fig 2 (resource map) in §2; Fig 3 (Gantt), Fig 4 (schema), Fig 5/6 (app screenshots) in §3; Fig 7 (costs) in §4. -->
+<!-- Figure numbering convention: Fig 1 (mermaid arch), Fig 2 (resource map) in §2; Fig 3 (Gantt), Fig 3a (pipeline stages), Fig 4 (schema), Fig 5/6 (app screenshots), Fig 6a (Trivy scan) in §3; Fig 7 (costs), Fig 7a (carbon) in §4. -->
 
 - Managed identity for deploying resources into Azure via Terraform
 - Storage Account for Table storage
@@ -255,7 +255,7 @@ The networking design must balance UK residency, secure access, and low-latency 
 ![Resource map](./images/project_6/resource_map.png)
 Figure 2: Azure Resource Map shows:
 
-<!-- Figure numbering convention: Fig 1 (mermaid arch), Fig 2 (resource map) in §2; Fig 3 (Gantt), Fig 4 (schema), Fig 5/6 (app screenshots) in §3; Fig 7 (costs) in §4. -->
+<!-- Figure numbering convention: Fig 1 (mermaid arch), Fig 2 (resource map) in §2; Fig 3 (Gantt), Fig 3a (pipeline stages), Fig 4 (schema), Fig 5/6 (app screenshots), Fig 6a (Trivy scan) in §3; Fig 7 (costs), Fig 7a (carbon) in §4. -->
 
 - Managed identity for deploying resources into Azure via Terraform
 - Storage Account for Table storage
@@ -362,6 +362,11 @@ Having this sort of automation from the start means it can be destroyed and recr
 Terraform Infrastructure as Code (IaC) provides a way toautomatically deploy infrastructure, keep a record of changes and allows multiple developers to work on the same Azure resources in parallel.
 
 Azure DevOps was selected over GitHub Actions because the organisation already holds ADO licensing; Boards, Pipelines, Wiki, and Test Plans are integrated in a single surface, reducing the context-switching overhead that distributed teams experience when tooling is fragmented across multiple products.
+
+The same release pattern runs in the LCC platform pipeline I maintain: changes are validated and planned, scanned for security misconfigurations, and only then applied:
+
+![LCC platform pipeline with Validate, Security Scan and Deploy stages](./images/project_7/multi-step-pipeline.png)
+Figure 3a: Azure DevOps release pipeline with gated Validate, Security Scan and Deploy stages
 
 Whether Azure DevOps, GitHub Actions, JIRA, or a self-hosted Jenkins instance, the goal is consistent: track work in progress, share information, and foster collaboration.
 
@@ -565,6 +570,11 @@ As part of the solution deployment we can take advantage of Azure DevOps pipelin
 - We can also add pipeline steps to check the infrastructure (terraform) for security issues
   - Trivy scans terraform configured resources to warn against configuration exploits and possible attack (Trivy, n.d.)
 
+I've added this Trivy step to the LCC platform pipeline. It fails on any finding, so misconfigured resources are blocked before deployment:
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+Figure 6a: Trivy failing the Security Scan stage on a storage account without infrastructure encryption, stopping Terraform Apply
+
 ###### Azure Function and Function App debugging
 
 Azure functions are easily linked to Application Insights, can log out to these for checking as well as send malformed requests to a dead letter queue for investigation. Microsoft strongly promote serverless functions so there is extensive documentation about debugging and monitoring these (Renshaw, 2026).
@@ -579,6 +589,11 @@ Ongoing cost is very low: the projected variable bill for May was only about 25 
 Figure 7: Monthly subscription costs
 
 ROI in terms of time saved is therefore very high.
+
+Cost is only a proxy for environmental impact, so I also reviewed Azure's carbon optimisation report (Project 3, K20):
+
+![Azure carbon optimisation monthly emissions report](./images/project_6/carbon_scan.png)
+Figure 7a: Azure carbon optimisation report, November 2025 to August 2026, by emissions scope
 
 Even if across the whole business we save a dozen people about half an hour per week each avoiding chasing for stats updates:
 

@@ -14,6 +14,8 @@ The initial architecture, while developer friendly, now needs changing to enforc
 ## K12: [Pass] Explains core technical concepts for digital and technology solutions, including: Data gathering, data management, and data analysis
 ### Evidence
 
+Data management is the controlled process of gathering, storing, organising, protecting and analysing data so it remains usable for decisions. A relational database management system (RDBMS) such as PostgreSQL stores related data in schemas using tables, constraints and transactions. It supports structured schema evolution and ACID transactions, with indexing to speed common queries. A NoSQL store is less constrained by a fixed relational schema and is often chosen for flexible documents or key-value access patterns, with consistency and partitioning handled according to the service and workload. The choice in an organisation therefore depends on the data relationships, query patterns, resilience, compliance and cost, rather than on relational databases being intrinsically better in every context.
+
 ###### AWS RDS (PostgreSQL) db connection
 The first serverless function `postgres_dataload` gets the latest electronic tenders and stores them in the database. 
 
@@ -23,7 +25,12 @@ It also records each Lambda step to help debugging the data manipulation pipelin
 
 In future it could be used to drive further ML improvements via reinforcement learning or to expand the amount of model training data.
 
-It's currently open to the internet for ease of development from Windows machine via the PgAdmin4 PostgreSQL client (www.pgadmin.org, n.d.). 
+It's currently open to the internet for ease of development from Windows machine via the PgAdmin4 PostgreSQL client (www.pgadmin.org, n.d.).
+
+![PgAdmin4 showing the PostgreSQL test instance and application database](./images/project_1/postgres_tables.png)
+Figure K12.1: PgAdmin4 connection showing the `Test instance`, `appajiform`, `schemas`, `public` and database system schemas
+
+This screenshot evidences the live database structure used to gather, manage and analyse tender pipeline state. In Project 2, the PostgreSQL schema is developed further for data analysis and BI reporting (K13 and S11), while Project 6 evaluates Azure Table Storage against relational alternatives. Mapping the database evidence across these projects explains the organisational trade-offs between managed relational services, schema-flexible stores and the operational skills and controls available to Version 1.
 
 ## K16: [Pass] Explains core technical concepts for digital and technology solutions, including: Computer networking concepts
 ### Evidence
@@ -53,6 +60,11 @@ Committing secrets to code would be a "deployment stage" threat and a cloud prov
 Figure 4: Initial Application Diagram
 
 Our application consists of serverless functions, an event-driven chain and PostgreSQL data store/state record.  
+
+![Azure network and platform resource inventory](./images/project_1/network_resources.png)
+Figure K16.1: Azure resource inventory showing application, network, DNS and supporting platform resources
+
+This inventory supplements the AWS endpoint inventory above by showing how a cloud application is represented as a set of connected Azure resources rather than as isolated servers. It includes application delivery and protection components, DNS zones and records, storage, and the supporting platform services. In a network design, each relationship has consequences for DNS resolution, routing, identity, security policy and latency. This Azure view also supports the regional and private-service-path considerations in Project 6 K16, where co-location, Private Endpoints and VNet Integration are evaluated for the ADO dashboard.
 
 ###### AWS RDS (PostgreSQL) db connection
 The first serverless function `postgres_dataload` gets the latest electronic tenders and stores them in the database. 
@@ -152,6 +164,16 @@ Figure 9: The `secure-db-access` branch in module_2, authored 8 November 2025: d
 3. Replace direct PgAdmin4 access from my laptop with an EC2 bastion host reached through AWS Systems Manager (SSM) Session Manager, so no SSH port is opened.
 
 ###### Design (Terraform)
+
+The network design first uses the AWS default VPC and its attached Internet Gateway. This made the RDS instance reachable from outside the VPC during the proof of concept, but it was not a secure production boundary:
+
+![Terraform data sources selecting the default VPC and Internet Gateway](./images/project_1/tf_default_vpc.png)
+Figure S12.1: Terraform configuration selecting the default VPC and its attached Internet Gateway
+
+The security-group implementation separates the Lambda service path from controlled bastion access. The public rule allows port 5432 to the Lambda service because the Lambdas run outside the VPC with dynamic addresses, while the bastion rule restricts access to the bastion security group:
+
+![Terraform PostgreSQL security-group rules](./images/project_1/tf_security_groups.png)
+Figure S12.2: Terraform security-group configuration showing port 5432 Lambda CIDR access and bastion security-group-referenced ingress
 
 The bastion has no inbound rules at all. It only needs outbound HTTPS to SSM and outbound PostgreSQL inside the VPC:
 
@@ -281,6 +303,26 @@ Figure 7: PostgreSQL vulnerabilities
 
 Very low EPSS scores indicate that these exploits are unlikely to be effectively executed in the wild (FIRST — Forum of Incident Response and Security Teams, 2025)
 
+Pipeline-based automated scanning covers vulnerabilities beyond the RDS engine and cloud configuration. Trivy scans the Terraform and published reports as a pipeline artifact, while OWASP ZAP publishes dynamic application-security scan reports for the deployed application:
+
+![Trivy pipeline scan report artifact](./images/project_1/trivy.png)
+Figure K11.1: GitHub Actions run publishing a Trivy report artifact after Terraform and secret-dependency scanning
+
+![OWASP ZAP pipeline scan report artifact](./images/project_1/owasp.png)
+Figure K11.2: GitHub Actions run publishing OWASP ZAP HTML, JSON, XML and Markdown reports after baseline scanning
+
+These scans provide repeatable evidence of infrastructure-as-code and application-level testing. Trivy can identify misconfigured cloud resources and vulnerable dependencies before deployment, while ZAP tests the running application's HTTP response for weaknesses visible to a dynamic scanner. Neither tool proves the whole application is secure: findings must be investigated, false positives rejected, fixes retested and residual risk recorded.
+
+I've since applied the same approach in my workplace Azure DevOps pipeline for the Lincolnshire County Council (LCC) platform. There, Trivy fails the build on any misconfiguration finding, at any severity, so a vulnerable resource can't be deployed. In the run below it caught a Terraform state storage account without infrastructure (double) encryption (AZU-0061), inherited by every application subscription through a shared backend module:
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+Figure K11.3: Trivy IaC scan failing the "Security Scan (Trivy)" stage of the LCC platform pipeline, tracing the finding from the generated subscription module back to `modules/backend/main.tf`; the Deploy stage didn't run
+
+Prompt injection can also lead to unsafe SQL generated by an AI application. In Project 7, a SQL parser checks that the generated statement is a single `SELECT`, alongside a separate read-only database connection. The associated adversarial test cases are shown in Project 7, Figure K22.4; neither the guard nor its test definitions alone prove every query is safe.
+
+![SQL guard checking the parsed statement count and type](./images/project_7/sql_guard.png)
+Figure K11.4: Project 7's AST-based check for AI-generated SQL
+
 It's often security **misconfiguration** that leads to vulnerabilities (Huntress, 2025) so automated tools (e.g. AWS Security Review) can point out common issues that might lead to data compromise.
 
 Assessing the CI/CD/GitHub pipeline as **Partially Achieved** is possibly harsh. Use of  2FA means that developer access, secrets management and the deployment pipeline are all very secure but it's not just about secrets...
@@ -364,6 +406,14 @@ Add secure automated backups to the database settings so that if an issue occurs
 ##### Deploy additional checks as part of the GitHub Terraform deployment pipeline
 
 We can add static code analysis tools (Trivy.dev, 2025) to the github CI/CD pipeline which will check all terraform files for vulnerabilities and misconfigurations of the resources we're building automatically in AWS. 
+
+I've applied this mitigation in the LCC platform's Azure DevOps pipeline. A dedicated security-scan stage sits between Validate and Deploy, uses a pinned, checksum-verified Trivy version, and blocks deployment if any finding is reported:
+
+![LCC platform pipeline with Validate, Security Scan and Deploy stages](./images/project_7/multi-step-pipeline.png)
+Figure S9.1: The LCC platform pipeline run on the `feature/add-scanning` branch, with Deploy dependent on the Security Scan stage passing
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+Figure S9.2: The control working: Trivy fails the build on a storage-account encryption finding, so Terraform Apply is never reached
 
 ##### Deploy additional code checks to examine GitHub commits for passwords
 
@@ -491,6 +541,13 @@ More than a third of organizations with AI workloads (34%) have already experien
 ```
 
 So while it's clear that AI can contribute to profitability and deliver value it's certainly not all roses.
+
+##### Applying the trend at work: shifting security left
+
+Misconfiguration remains the common thread in these statistics, and AI-assisted coding increases the volume of infrastructure code a team produces. In response I added an automated Trivy IaC scan to the LCC platform pipeline, between Validate and Deploy, failing on any finding. It immediately flagged a shared Terraform backend module that every application subscription inherits, so the fix is made once rather than per team:
+
+![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
+Figure B7.1: Trivy blocking deployment of a storage account without infrastructure encryption in the LCC platform pipeline
 
 
 #### References

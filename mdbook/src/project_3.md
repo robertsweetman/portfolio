@@ -7,7 +7,7 @@
 
 * Version 1 contractors contribute to the migration and modernisation of systems that underpin all this activity.
 
-* While the MoJ does recognise the importance of it's data, legacy systems remain a significant operational burden.
+* While the MoJ does recognise the importance of its data, legacy systems remain a significant operational burden.
 
 * MOJ sits under the overall UK Gov Digital Strategy[(2)](#references), which now has a significant AI component.[(3)](#references)
 
@@ -62,7 +62,7 @@ block-beta
     * Original incarnation in 2004, updated in 2017.
 
 * OASYS - Offender Assessment System
-    * Legacy Oracle based system used to asses the risk of re-offending.
+    * Legacy Oracle based system used to assess the risk of re-offending.
 
 ```mermaid
 block-beta
@@ -289,7 +289,7 @@ Figure K10.1: Organise (delegation) - the Project 5 RACI matrix I produced, with
   
 ##### Significant push-back around security risks
 
-  * All levels of the organistion will be very concerned with the security implications
+  * All levels of the organisation will be very concerned with the security implications
     * The technical implementation will be perceived as new and therefore untrusted
     * The idea of 'open data' is not accepted culturally
     * Possibility that the technology itself has been 'over-sold'
@@ -428,14 +428,14 @@ Legacy systems reduce data maturity, which has a knock-on effect on the ability 
 #### Impacts of the lack of access & transparency
 
 ##### Data first research bulletin [(8)](#references)
-* Based off a data-linking programe running since 2019
+* Based off a data-linking programme running since 2019
 * Brings together 8 justice datasets 
 * Only open to academics - refer to 50 page application process
 * Only 40 projects completed in 5 years
 
 ###### Ethnicity and the Justice System 
 
-_Compared to White defendants, Black defendants are significantly morelikely (41% more likely) to elect to have their case heard in the Crown Court, when controlling for age, sex, and number of previous convictions. Cases which elect to be heard in the Crown Court are more likely to result in immediate custody, and average sentence lengths are longer, also when controlling for these factors._
+_Compared to White defendants, Black defendants are significantly more likely (41% more likely) to elect to have their case heard in the Crown Court, when controlling for age, sex, and number of previous convictions. Cases which elect to be heard in the Crown Court are more likely to result in immediate custody, and average sentence lengths are longer, also when controlling for these factors._
 
 ###### Ethnic Inequalities in the Criminal Justice System
 
@@ -451,7 +451,7 @@ _Bangladeshi, Pakistani and Black Caribbean groups received significantly longer
 
 #### Ethics, DEI and Sustainability Analysis
 
-##### Making Data Publically accessible
+##### Making Data Publicly accessible
 * Increased scrutiny means a tendency towards justice outcomes that is more evenly applied
 * Improve justice outcomes for ethnic minorities or under-represented groups
 * Wider (non-academic) access leads to pressure, both internally and externally, to accept feedback and changes
@@ -462,8 +462,8 @@ _Bangladeshi, Pakistani and Black Caribbean groups received significantly longer
   * Increase in claims by women and minorities
 
 ##### Technical implementation leapfrogs legacy issues
-* Achieves an organisational and strategic goal WITHOUT a multi-year legacy overhall
-  * Doesn't require the overhall of legacy systems
+* Achieves an organisational and strategic goal WITHOUT a multi-year legacy overhaul
+  * Doesn't require the overhaul of legacy systems
     * Cheaper for the tax payer
     * Renew/replace legacy apps without time pressure
 
@@ -646,7 +646,7 @@ gantt
     Staff Training   :a1, 2026-02-01, 6w
     Internal Pilot   :a2, after a1, 12w
     Security Testing :crit, a3, after a1, 12w
-    Pilot Assesment Period :a4, after a3, 12w
+    Pilot Assessment Period :a4, after a3, 12w
     Pilot Review     :milestone, a5, after a4, 0d
     
     section Rollout
@@ -792,8 +792,8 @@ _The scale of legacy varies by organisation and is not consistently measured, bu
 * Ethical/discrimination issues go un-addressed.[(8)](#references)
   * There's a difference between a suspicion of discrimination vs. data-backed evidence
 
-* The data is only available for accedemic scrutiny under strict supervision. 
-  * This effectively limits it's value to the organisation and the public since insights may only appear slowly and on an ad-hoc basis, if at all.
+* The data is only available for academic scrutiny under strict supervision. 
+  * This effectively limits its value to the organisation and the public since insights may only appear slowly and on an ad-hoc basis, if at all.
 
 _It's hard to claim that the MoJ is a Data Driven organisation when the data is not available to wider scrutiny._
 
@@ -854,7 +854,7 @@ flowchart LR
   * Ordinarily, anomalies wouldn't surface from data that can't be transparently scrutinized
   * **Create Policies to address these particular outliers**
 
-* Allows commentators, as well as the MoJ itself, to rely on a publically available data-set
+* Allows commentators, as well as the MoJ itself, to rely on a publicly available data-set
   * Reduces perception of bias as well as media or political exploitation of a lack of transparency
   * Drives improved perception of the MoJ from the outside, as well as internally
   * **Measure whether cultural perception of the overall UK Justice system goes up**

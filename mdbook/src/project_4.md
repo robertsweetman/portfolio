@@ -2,7 +2,7 @@
 
 ## Context
 ##### Overview
-The Irish Government releases a huge range of tenders daily via email. These range from bin collection, recruitment services, building managment all the way through to ones we are interested in - IT services/consulting contracts. 
+The Irish Government releases a huge range of tenders daily via email. These range from bin collection, recruitment services, building management all the way through to ones we are interested in - IT services/consulting contracts. 
 
 Wading through this firehose of information manually is time-consuming, inefficient and can lead to missed opportunities. 
 
@@ -71,14 +71,14 @@ Here's where the key testing and investigation work around ML happens.
 ###### Development
 Following architectural design and planning this phase runs in 2 week sprints to fulfill user stories that deliver incremental value. This ensures that if any blockers do arise they're identified early and don't derail the entire project in the last weeks. 
 
-A key section in here is testing that 'all' tender records can be ingested, and making sure there are schema checks around data ingestion. As we're using Rust for a lot of the data pipeline it's type and compiler checking add a lot of value here.
+A key section in here is testing that 'all' tender records can be ingested, and making sure there are schema checks around data ingestion. As we're using Rust for a lot of the data pipeline its type and compiler checking adds a lot of value here.
 
 ###### Deployment
 Before official 'go-live' everything runs in the cloud environment as a 'smoke test' but the results are private and highly scrutinised by the development team. Once they're happy a go/no-go decision can be made in consultation with the stakeholders, based on the results from running the ML model and reviewing the tenders it's suggesting, as well as those it's rejected. 
 
 We can extend the automation already used in the prototyping phase to actually deploy the production components, update the ML model, update various Lambda functions and add functionality like informing the sales team that a bid should be looked at. 
 
-After the deployment is live we might find users have feedback or there might be updates needed to deal with unforseen issues. Since the deployment pipeline is now automated this shouldn't prove too challenging.
+After the deployment is live we might find users have feedback or there might be updates needed to deal with unforeseen issues. Since the deployment pipeline is now automated this shouldn't prove too challenging.
 
 ```mermaid
 graph TD;
@@ -136,7 +136,7 @@ Think of it this way, the text field is going to be turned into a large list of 
 
 In a decision tree every split asks about the value of a word but we're doing this on very sparse data where there's far more "mostly zero" features that don't impact on whether a tender should be considered a bid opportunity. This means that if a word appears only once it easily lets the tree recognise a single record. Additionally it will perform very well on data it's already seen but badly on new records and it won't know what to do with tender titles that contain words it hasn't seen before.
 
-With this in minde we need to look at what's better at least for this type of data. We still have only two possible outcomes and linear regression can also cope with this as well as being better dealing with the short text strings we have in our 'tender title' field.
+With this in mind we need to look at what's better at least for this type of data. We still have only two possible outcomes and linear regression can also cope with this as well as being better dealing with the short text strings we have in our 'tender title' field.
 
 If we use a Logistic (linear) Regression instead, every text feature is treated independently and there's no branching that the model might memorise. Also, having a lot of 'non-interesting' words doesn't have a massive impact as well as being better able to handle words it's not seen before. You get enough of a signal from words it does know about as opposed to a decision tree where if something doesn't appear in a tree 'branch' it fails to generate a score at all. This approach copes a lot better with previously unseen titles.
 
@@ -245,14 +245,14 @@ Up-front let's say we need to get a fairly high degree of accuracy but not at th
 ###### Development
 Following architectural design and planning this phase runs in 2 week sprints to fulfill user stories that deliver incremental value. This ensures that if any blockers do arise they're identified early and don't derail the entire project in the last weeks. 
 
-A key section in here is testing that 'all' tender records can be ingested, and making sure there are schema checks around data ingestion. As we're using Rust for a lot of the data pipeline it's type and compiler checking add a lot of value here.
+A key section in here is testing that 'all' tender records can be ingested, and making sure there are schema checks around data ingestion. As we're using Rust for a lot of the data pipeline its type and compiler checking adds a lot of value here.
 
 ###### Deployment
 Before official 'go-live' everything runs in the cloud environment as a 'smoke test' but the results are private and highly scrutinised by the development team. Once they're happy a go/no-go decision can be made in consultation with the stakeholders, based on the results from running the ML model and reviewing the tenders it's suggesting, as well as those it's rejected. 
 
 We can extend the automation already used in the prototyping phase to actually deploy the production components, update the ML model, update various Lambda functions and add functionality like informing the sales team that a bid should be looked at. 
 
-After the deployment is live we might find users have feedback or there might be updates needed to deal with unforseen issues. Since the deployment pipeline is now automated this shouldn't prove too challenging.
+After the deployment is live we might find users have feedback or there might be updates needed to deal with unforeseen issues. Since the deployment pipeline is now automated this shouldn't prove too challenging.
 
 ```mermaid
 graph TD;
@@ -337,7 +337,7 @@ Procedure has a finite number of possibilities so we're going to one-hot encode 
 Not relevant so can be removed from the training data. We could _maybe_ turn this into a data point but this is problematic as 25% of tenders don't have a PDF attached to them.
 
 ###### value
-Again nearly 50% of records don't have a value and making any assumptions about these (filling in values, adding a mean) would likely only introduce innacuracies. Conversely there might be multi-million pound values hidded in the PDF content. So with this in mind we can't rely on value as a feature of the tender data for ML training. 
+Again nearly 50% of records don't have a value and making any assumptions about these (filling in values, adding a mean) would likely only introduce inaccuracies. Conversely there might be multi-million pound values hidden in the PDF content. So with this in mind we can't rely on value as a feature of the tender data for ML training. 
 
 ##### Decision Tree
 Remember from [Model Selection and Methodologies](#model-selection-and-methodologies) that we don't believe Decision Trees will actually work well. Can we show this? 
@@ -348,7 +348,7 @@ Here's what we get initially...
 
 ![Decision Tree Scores](./images/project_4/decision_tree_scores.png)
 
-This approach really falls down when looking for bids. We're only hitting 41% of real bids (precision) and recall is also really low. So we can say the model is excellent at recognising 'no-bids' but it's missing two-thirds of real bids and miss-labelling many non-bids as bids (low f1-score).
+This approach really falls down when looking for bids. We're only hitting 41% of real bids (precision) and recall is also really low. So we can say the model is excellent at recognising 'no-bids' but it's missing two-thirds of real bids and mislabelling many non-bids as bids (low f1-score).
 
 ![Decision Tree Over Under Fit](./images/project_4/decision_tree_over_under_fit.png)
 
@@ -409,8 +409,6 @@ Let's take everything we've learned about our problem space and put it into play
 
 What we see is that we're now hitting few false negatives and have a high recall but to get this we've had to set our probability threshold very low indeed, meaning workers are still having to review 25% of bids, given the high false positive rate.
 
-![TFIDF Summary](./images/project_4/tfidf_summary.png)
-
 We can attempt to add a cost weighting to false negatives but at this threshold level that has zero impact. Changing the threshold directly impacts the decision boundary so we can impact false negatives that way BUT we've now got to a point where it's clear that the model needs more data. 
 
 ![Probability Distribution](./images/project_4/probability_distribution.png)
@@ -419,7 +417,7 @@ Around the 0.385 threshold there's nothing we can do to influence the model furt
 
 ![Learning Curve](./images/project_4/learning_curve_svm.png)
 
-Since the scores are still a way away and haven't converged this also suggests we could do with more data... However, on the positive side it's not over or under-fitting like the Decistion Tree.
+Since the scores are still a way away and haven't converged this also suggests we could do with more data... However, on the positive side it's not over or under-fitting like the Decision Tree.
 
 More on how to improve things in the [Recommendations and Conclusions](#recommendations-and-conclusions) section.
 
@@ -462,12 +460,12 @@ Figure S4.2: The fix in PR 999, moving `closeDialog()` into `onSuccessCallback` 
 
 ##### Model Summary
 
-We made a good start trying to pick bid opportunites from the tender title only but this resulted in too many false negatives. 
+We made a good start trying to pick bid opportunities from the tender title only but this resulted in too many false negatives. 
 
 We should manually review 25% of the tenders that don't have PDFs and add more context to the training process for the others by including the following additional data: 
 
 * Tender codes from the PDF - via One Hot Encoding
-  * We know, as a business, which tender codes we're interested in so there's a selection machanism here. (see appendix)
+  * We know, as a business, which tender codes we're interested in so there's a selection mechanism here. (see appendix)
 * A count of the number of codes we find in a PDF
 * Additional amount of text from the PDF's
   * The "Lot 5.x.x" section of the PDF contains more details about the requirements

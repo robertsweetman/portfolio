@@ -295,7 +295,7 @@ Do systems integrate effectively with each other?
 
 ###### Fishbone Diagram Analysis
 
-We can illustrate the causal factors behind the current state. The root causes (grouped by POPIT category) feed into the [problem statement](1_business_case.md#problem-analysis--problem-statement) established in Section 1: *slow service delivery, escalating costs and exposure to risk.*
+We can illustrate the causal factors behind the current state. The root causes (grouped by POPIT category) feed into the [problem statement](#problem-analysis--problem-statement) established in Section 1: *slow service delivery, escalating costs and exposure to risk.*
 
 ```mermaid
 flowchart RL
@@ -538,9 +538,9 @@ This section should:
 
 ###### MoSCoW Analysis Summary
 
-The MoSCoW framework prioritises deliverables against the problem statement and SMART goal established in [Section 1](1_business_case.md#problem-analysis--problem-statement).
+The MoSCoW framework prioritises deliverables against the problem statement and SMART goal established in [Section 1](#problem-analysis--problem-statement).
 
-Each item is justified by its relationship to a root cause identified through the POPIT and Fishbone analyses in [Section 2](2_business_analysis_methodology.md#fishbone-diagram-analysis).
+Each item is justified by its relationship to a root cause identified through the POPIT and Fishbone analyses in [Section 2](#fishbone-diagram-analysis).
 
 | Priority | Deliverable | Justification |
 | --- | --- | --- |
@@ -909,7 +909,7 @@ Competing perspectives like this at the implementation phase reflect back to the
 
 The key Project Manager role has two difficult tasks. Managing the project progress itself and communicating out to stakeholder groups.
 
-We have a selection of audiences with different worldviews so using a single Minto Pyramid which offers a conclusion and supporting arguments is too homogenous for our situation.
+We have a selection of audiences with different worldviews so using a single Minto Pyramid which offers a conclusion and supporting arguments is too homogeneous for our situation.
 
 ELM helps diagnose how each group processes information while Ethos/Pathos/Logos can be used to persuade stakeholders by talking from the viewpoint that they're interested in.
 
@@ -939,7 +939,7 @@ Note: Total table allocation is 700 words (350+350), but this file has 800 word 
 
 ELM has two processing routes: **central** (audience is motivated and able to scrutinise arguments) and **peripheral** (audience relies on cues such as credibility, brevity or emotional resonance).
 
-The CATWOE worldview analysis from [Section 1](1_business_case.md#problem-analysis--problem-statement) maps naturally onto these routes.
+The CATWOE worldview analysis from [Section 1](#problem-analysis--problem-statement) maps naturally onto these routes.
 
 Technical stakeholders (Platform Engineers, Developers, Security, Operations) process via the **central route**. Their worldview centres on technical debt, security posture and implementation feasibility — they will interrogate claims and require evidence such as architecture diagrams, DORA metrics and test results.
 

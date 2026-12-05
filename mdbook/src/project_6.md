@@ -295,7 +295,7 @@ The common thread is that I respect the constraint while changing it gradually. 
 Sprint reviews with stakeholders allowed the Product Manager to handle queries and concerns as they arose.
 
 1. User feedback to the initial HTML/wireframe was that there needed to be a filter view at the beginning of go live, not as a feature to be added later
-2. There were concerns about using NoSQL as opposed to a more structured and queriable database format but the suggestion to attach an MCP server to this afterwards removed this objection
+2. There were concerns about using NoSQL as opposed to a more structured and queryable database format but the suggestion to attach an MCP server to this afterwards removed this objection
 3. Concerns were raised about scalability but looking at the initial number of changes per day this was dismissed as irrelevant for at least the next 12 months
 
 The Product Manager refocused the team on delivering an initial MVP (Minimum Viable Product) for later iteration rather than a polished final product.
@@ -373,7 +373,7 @@ Sprint 1 focusses on setting up deployment pipelines so that the project resourc
 
 Having this sort of automation from the start means it can be destroyed and recreated very easily as well as providing a safety net if someone makes a catastrophic mistake in configuration or deploying changes later.
 
-Terraform Infrastructure as Code (IaC) provides a way toautomatically deploy infrastructure, keep a record of changes and allows multiple developers to work on the same Azure resources in parallel.
+Terraform Infrastructure as Code (IaC) provides a way to automatically deploy infrastructure, keep a record of changes and allows multiple developers to work on the same Azure resources in parallel.
 
 Azure DevOps was selected over GitHub Actions because the organisation already holds ADO licensing; Boards, Pipelines, Wiki, and Test Plans are integrated in a single surface, reducing the context-switching overhead that distributed teams experience when tooling is fragmented across multiple products.
 
@@ -476,7 +476,7 @@ See the [ado-monitoring-dashboard](https://github.com/robertsweetman/module_6/tr
 Sprint reviews with stakeholders allowed the Product Manager to handle queries and concerns as they arose.
 
 1. User feedback to the initial HTML/wireframe was that there needed to be a filter view at the beginning of go live, not as a feature to be added later
-2. There were concerns about using NoSQL as opposed to a more structured and queriable database format but the suggestion to attach an MCP server to this afterwards removed this objection
+2. There were concerns about using NoSQL as opposed to a more structured and queryable database format but the suggestion to attach an MCP server to this afterwards removed this objection
 3. Concerns were raised about scalability but looking at the initial number of changes per day this was dismissed as irrelevant for at least the next 12 months
 
 The Product Manager refocused the team on delivering an initial MVP (Minimum Viable Product) for later iteration rather than a polished final product.

@@ -64,7 +64,7 @@ The enhanced model reduced missed bid opportunities by nearly a third. It flags 
 
 The data product also presents descriptive analysis in a dashboard (Figures 18 and 19, under K14), so the sales team can see an overview of tenders and the top opportunities by value.
 
-#### Stakeholder Engegement & crafting a solution <!-- 500 words -->
+#### Stakeholder Engagement & crafting a solution <!-- 500 words -->
 
 ##### Key stakeholders and requirements
 <!--
@@ -166,7 +166,7 @@ NOTES:
 
 ##### Stakeholder feedback
 
-The commerical team needs to focus primarily on business outcomes and getting feedback on the workflow is far easier when it's explained visually:
+The commercial team needs to focus primarily on business outcomes and getting feedback on the workflow is far easier when it's explained visually:
 
 ```mermaid
 flowchart TD
@@ -308,7 +308,7 @@ Use data viz tools to present insights and gather initial stakeholder feedback
 
 <!--
 
-Demostrate a funcamental understanding of how to implement a data analytics and/or engineering solution to measure and realise value.
+Demonstrate a fundamental understanding of how to implement a data analytics and/or engineering solution to measure and realise value.
 
 RUBRIC - B
 
@@ -475,10 +475,10 @@ All data should be encrypted at rest and in transit using TLS 1.3 or higher with
 Input validation prevents things like SQL injection attacks and XSS (cross site scripting) while rate limiting on any API's prevent miss-use.
 
 **Network Security**
-The database should NOT be publically available on the web. If we _do_ happen to need this we should at least enable DDOS protection on any public IP/ports. Use Network Security Groups with a port/source whitelist and also put everything behind a NAT Gateway (asudbring, 2023)
+The database should NOT be publicly available on the web. If we _do_ happen to need this we should at least enable DDOS protection on any public IP/ports. Use Network Security Groups with a port/source whitelist and also put everything behind a NAT Gateway (asudbring, 2023)
 
 **Compliance & Governance**
-Enlist a third party carries out an annual independent security audit and there should be an incident response plan for responding to a possibl data breach.
+Enlist a third party carries out an annual independent security audit and there should be an incident response plan for responding to a possible data breach.
 
 The data can also be considered as 'internal only' and 'confidential' so this should inform our security architecture.
 
@@ -509,7 +509,7 @@ Once enough tender and response data exist this can be used in the ML training t
 Another application might be taking the previously submitted winning bids and having AI produce an auto-generated first draft for new responses that takes context from historical successes.
 
 **Technology Agnostic Design:**
-A more generic architectural approach like containerisation (Powell, 2021) might be useful for it's ability to be deployed on any cloud, or on-prem.
+A more generic architectural approach like containerisation (Powell, 2021) might be useful for its ability to be deployed on any cloud, or on-prem.
 
 This means we won't get painted into a corner when going from building the solution (the Dev part) to deploying and running it i.e. the "Ops" part.
 
@@ -566,11 +566,11 @@ The revised architecture can be roughed out in a simple proof of concept using P
 
 Before the advent of AI we'd have used Regex for this last step but now that LLM's can output structured data reliably using a locally hosted LLM (possibly running in a container) this is basically free and easy to implement.
 
-Following software development best practice around separation of concerns we can have Python fuctions that carry out discrete steps: -
+Following software development best practice around separation of concerns we can have Python functions that carry out discrete steps: -
 
 1. Scrape the data
 2. Parse it into the correct type
-3. Retreive the PDF content
+3. Retrieve the PDF content
 4. Parse the PDF content using a local LLM
 5. Analyse the number of CPVs in the tender
 6. Have a local LLM analyse the tender
@@ -642,9 +642,9 @@ The most important (initial) tests make sure that the eTenders data format that'
 
 We can make sure that each step has proper logging which can be turned on as needed via the `--enable-logging` flag.
 
-The entire data pipeline logs outputs to a file, in this case see ![etenders_20251128_131354.log](https://github.com/robertsweetman/module_4/blob/main/python/etenders_20251128_131354.log) where we can see issues arrise and take measures to fix the pipeline directly.
+The entire data pipeline logs outputs to a file, in this case see ![etenders_20251128_131354.log](https://github.com/robertsweetman/module_4/blob/main/python/etenders_20251128_131354.log) where we can see issues arise and take measures to fix the pipeline directly.
 
-Building our own data pipeline in code means we can respond flexibly and quickly to issues that arrise.
+Building our own data pipeline in code means we can respond flexibly and quickly to issues that arise.
 
 ###### PDF Extraction Errors
 
@@ -946,7 +946,7 @@ The database of tender records isn't the 'product' in this case. The 'respond to
 
 ###### Database table design
 
-The existing application uses AWS Lamdba's written in Rust so from a basic data-gathering perspective we can make use of Rust's struct objects. Rust structs (doc.rust-lang.org, n.d.) are essentially custom objects which are the 'record' being moved and modified through the ETL pipeline.
+The existing application uses AWS Lambdas written in Rust so from a basic data-gathering perspective we can make use of Rust's struct objects. Rust structs (doc.rust-lang.org, n.d.) are essentially custom objects which are the 'record' being moved and modified through the ETL pipeline.
 
 ![TenderRecordRaw](./images/project_2/TenderRecordRaw.png)
 
@@ -958,7 +958,7 @@ Initially everything is collected as a String type and then parsed into a more a
 
 Figure 2: Transformed Tender Record
 
-This TenderRecord struct is the base object which is either passed between Lambda's or written to the database. It's not a critical consideration but Rust as a language can perform these sorts of data type changes very quickly. Rust is faster than other languages, with the possible exception of C/C+ (Vietnam Software Outsourcing - MOR Software, 2016).
+This TenderRecord struct is the base object which is either passed between Lambdas or written to the database. It's not a critical consideration but Rust as a language can perform these sorts of data type changes very quickly. Rust is faster than other languages, with the possible exception of C/C+ (Vietnam Software Outsourcing - MOR Software, 2016).
 
 #### Tender Records Table
 
@@ -989,7 +989,7 @@ This is due to technical challenges in the way this proof-of-concept (POC) has b
 - Runs in AWS, not Azure
   - Version 1's infra runs in Azure so this is a general blocker to wider adoption
   - The support team are not set up to support AWS hosted apps
-- Uses Rust for Lambda's
+- Uses Rust for Lambdas
   - Developers aren't familiar with Rust and can't support it properly
 - The Postgresql database is still open to the internet for technical and cost reasons
   - This is a significant security issue
@@ -1022,7 +1022,7 @@ If we append what we send in response to tenders that might even allow us to lev
 
 ###### Technical Needs
 <!-- is it POC or PoC -->
-The intial POC is hard to manage because it's in both an unfamiliar language and the incorrect cloud environment for the business.
+The initial POC is hard to manage because it's in both an unfamiliar language and the incorrect cloud environment for the business.
 
 If we are going to host a more robust solution in the cloud then it at least needs to be in Microsoft's Azure.
 
@@ -1060,7 +1060,7 @@ IMPORTANT: Create an ERD in lucidchart
 <!-- 
 VERY IMPORTANT POINTS FROM REVIEW WITH JOE
 
-1. Where possibe EVALUATE choices against a set of criteria
+1. Where possible EVALUATE choices against a set of criteria
  - explain
  - analyse
  - pros/cons
@@ -1088,12 +1088,12 @@ Figure 18: eTenders Intelligence Dashboard
 
 Shows the number of bids AI has recommended should be responded to, the total value of these bids (€72 million) while making it clear that 85% of tenders that are published aren't worth responding to!
 
-![eTenders Top Opportinities by Value](./images/project_2/dashboard_top_opportunities.png)
+![eTenders Top Opportunities by Value](./images/project_2/dashboard_top_opportunities.png)
 Figure 19: eTenders Top Opportunities by Value
 
 Shows the top opportunities by value as well as the overall distribution of AI recommended bids by value. Perhaps un-surprisingly IT consultancy related tenders tend to cluster > €500K range.
 
-Given this visualization business stakeholders should be able to get an 'at a glance' appreciation for the value of pulling this data into a queriable database.
+Given this visualization business stakeholders should be able to get an 'at a glance' appreciation for the value of pulling this data into a queryable database.
 
 Having Sales Team members append update records to tenders in progress would allow them to monitor additional sales related KPI's and drive sales improvements:
 
@@ -1105,7 +1105,7 @@ Having Sales Team members append update records to tenders in progress would all
 
 All of these metrics get added to the tender records as they progress to help answer the question "What does our process of winning a tender look like?"
 
-As we see from the data, the cost of missing a bid or losing an opportunity is already very high. We can quible over implementation costs but if this effort tips the chance of winning even a portion of the €70 million then it's worth doing.
+As we see from the data, the cost of missing a bid or losing an opportunity is already very high. We can quibble over implementation costs but if this effort tips the chance of winning even a portion of the €70 million then it's worth doing.
 
 ##### Implementation and Rollout Plan
 

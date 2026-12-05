@@ -90,12 +90,12 @@ The terraform state file is stored in S3 so multiple developers can work on the 
 
 The S3 bucket is also where the AWS Lambdas are uploaded to when built. 
 
-Each Lambda function grabs the .zip file from it's bucket and runs it as part of it's execution process.
+Each Lambda function grabs the .zip file from its bucket and runs it as part of its execution process.
 
 ###### AWS Lambda functions & queues
 All the Lambda functions exist within AWS. AWS Simple Queue Service is used to trigger and initialize new function instances when a message they're interested in lands on the queue and each Lambda post results onto the next queue in the chain.
 
-Due to the way the Rust language is designed all the messages passed into and between the lambda's must conform to a pre-defined schema. It's not possible to inject or co-opt the messages because of this validation and data-integrity checking.  
+Due to the way the Rust language is designed all the messages passed into and between the Lambdas must conform to a pre-defined schema. It's not possible to inject or co-opt the messages because of this validation and data-integrity checking.  
 
 ###### Anthropic Claude API endpoint
 The AI Summary Lambda calls Claude's API endpoint via https. It is secured via an API Key that has been stored in the GitHub action secrets that is passed in to the AWS Lambda environment at the point the build pipeline runs. This secret isn't exposed in the build logs or anywhere else. 
@@ -351,7 +351,7 @@ We can also make some architectural changes to mitigate issues further and addre
   * GDPR is that's relevant
   * CVE's severity etc.
 
-MILESTONE 3 - score the likelyhood of a breach vs. a framework. 
+MILESTONE 3 - score the likelihood of a breach vs. a framework. 
 -->
 
 <!--
@@ -365,7 +365,7 @@ MILESTONE 3 - score the likelyhood of a breach vs. a framework.
 
 * Analyse the efficiency of these tools, highlight their advantages and disadvantages
 
-* Analyse the effectiveness of protections and IDS/IPS systmes such as firewalls, VPNs, and endpoint protection software.
+* Analyse the effectiveness of protections and IDS/IPS systems such as firewalls, VPNs, and endpoint protection software.
 
 * Identify areas needing improvement, focusing on deficiencies that could expose endpoints to threats.
 
@@ -398,7 +398,7 @@ All this needs to be evidenced in this section
 
 ##### Secure the PostgreSQL database access
 
-We can easily remove public access to the database and put the Lambda's in a security group so they can still access it but that means we restrict local developers from running queries or looking at the data themselves. 
+We can easily remove public access to the database and put the Lambdas in a security group so they can still access it but that means we restrict local developers from running queries or looking at the data themselves. 
 
 Unless we move over to AWS Aurora (which can be queried via the AWS Console UI) we have to create a bastion server to control access to the AWS environment and run a PostgreSQL client from there. These steps do immediately address the biggest issue with the application and environment security overall.
 
@@ -450,7 +450,7 @@ As part of the basic AWS package you get "some" Trusted Advisor checks but upgra
 
 ##### Introduce mandatory user access/event logging
 
-Since the initial `postgres_dataload` Lamda triggers on a timer the only other serious access point is the PostgreSQL database itself. It's currently configured for access via a username & password but since it's hosted we can turn on user access logging. (Amazon.com, 2025. RDS for PostgreSQL database log files)
+Since the initial `postgres_dataload` Lambda triggers on a timer the only other serious access point is the PostgreSQL database itself. It's currently configured for access via a username & password but since it's hosted we can turn on user access logging. (Amazon.com, 2025. RDS for PostgreSQL database log files)
 
 This depends on changing the database connection process to use AWS IAM database authentication instead but doing so means you're using connection parameters that are stored in AWS Secrets Manager, further increasing security.
 
@@ -527,7 +527,7 @@ Similarly unguarded access to Internet of Things (IoT) devices has allowed hacke
 
 These botnets are often state-sponsored and designed to take opposition sites and services off-line at critical periods (Godwin, 2024).
 
-While spending on AI (capital investment) has balloned and it's contribution to US GDP so far this year has exceeded US consumer spending. (Kawa, 2025)
+While spending on AI (capital investment) has ballooned and its contribution to US GDP so far this year has exceeded US consumer spending. (Kawa, 2025)
 
 Cybersecurity as it relates to AI is a new field that is already challenging to keep up with. Here are some recent incidents that will no doubt keep Chief Information Security Officers awake: 
 

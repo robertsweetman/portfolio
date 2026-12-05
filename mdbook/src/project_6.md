@@ -276,6 +276,20 @@ A randomly generated token that all ADO pipelines must include in their request 
 
 This is the application's own password with Microsoft. When a user signs in, Entra ID sends an authorisation code back to the Function App. Easy Auth must then exchange that code for a token by proving it is the registered application — it does this using this secret.
 
+##### Addressing legacy issues: technical and socio-technical
+
+Most designs don't start from a blank slate. Legacy problems are rarely only technical: the systems, and the way people and governance have grown around them, both have to change. I've seen both in my projects.
+
+| Perspective | Legacy issue | Where I've seen it | Principle | How I've applied it |
+|:------------|:-------------|:-------------------|:----------|:--------------------|
+| Technical: architecture and data | Many services depend on one legacy data store, so replacing it in one go is too risky | MoJ: HMPPS, HMCTS, LAA, CICA and others all rely on the NOMIS and OASYS Oracle databases (Project 3, K7) | Change incrementally behind stable interfaces rather than big-bang replacement | Project 7 ADR-001 adapter kept callers unchanged while the AI provider moved from AWS Bedrock to Azure OpenAI (Project 3, Figures K7.1–K7.2) |
+| Technical: operating systems and hardware | Unmonitored, manually patched on-premises VMs with no single source of truth | LCC: POPIT Information and Technology findings (Project 5, S23) | Move to managed services and infrastructure as code | SQL Managed Instance instead of SQL Server VMs (Project 3, Figure K7.3); this dashboard is serverless and deployed only via Terraform and pipelines |
+| Technical: delivery tooling | Little or no CI/CD, inconsistent standards | LCC: POPIT Process findings (Project 5, S23) | Add capability alongside existing tools rather than replacing them | This dashboard leaves existing Azure DevOps pipelines intact; each one only adds a step that posts an event to the ingestion endpoint |
+| Socio-technical: governance | Weekly CAB and DDA documents add a two-week change lead time under ITIL v3 assumptions | LCC: POPIT Process and Fishbone analysis (Project 5, S23, Figure 2) | Keep the control but automate the evidence (ITIL v4, DORA) | The pipeline security gate (Project 5, Figures S23.2–S23.3) gives the CAB evidence automatically, supporting the move to automated change approvals proposed in Project 5 |
+| Socio-technical: people and skills | Teams used to segregated roles and manual deployments; risk they revert to old habits | LCC: POPIT People (Project 5, S23; risk R1 in B7); MoJ: cultural resistance and skills gap (Project 3, K10 risks) | Build trust with early, visible wins and support rather than mandates | Wireframes and an MVP for this dashboard so users saw value early; pair programming and embedded platform engineers for IDP onboarding (Project 5, B7 risk treatment) |
+
+The common thread is that I respect the constraint while changing it gradually. Callers, pipelines and governance bodies keep working while the system underneath them is modernised, which lowers both the technical risk and the resistance to change.
+
 ##### Changes during the build process
 
 Sprint reviews with stakeholders allowed the Product Manager to handle queries and concerns as they arose.
@@ -468,6 +482,40 @@ Sprint reviews with stakeholders allowed the Product Manager to handle queries a
 The Product Manager refocused the team on delivering an initial MVP (Minimum Viable Product) for later iteration rather than a polished final product.
 
 "Perfect is the Enemy of Good" (Wikipedia, 2020)
+
+##### Comparing how I respond to changing priorities and problems
+
+The Project 6 changes above were driven by stakeholder feedback. To show how my response depends on the scenario, I compare them with two other changes: one driven by a client security requirement (Project 7) and one by a technical problem that broke my own plan (Project 1).
+
+###### Project 7: moving user management out of the app database and into Entra ID
+
+The first MVP of the councillor application stored users and their access rights in the application's own backend database. I pointed out that this was totally inconsistent with the council's joiner, mover and leaver (JML) process: anyone added, moved or removed in Entra ID would also need changing by hand in the app. That was the point at which the change was agreed. It wouldn't be acceptable from a user-management point of view, because the council wanted Entra ID to be the single source of truth for all user rights, including who can use the app at all. That also created a new requirement, controlling exactly what each user could see inside the app.
+
+I recommended making the change, not just because the client asked for it but because keeping rights in the app was a poor design decision. It would be hard to police, hard to keep up to date when people join, move or leave, and it would duplicate the council's identity controls. I explained it to the implementation team in those terms: duplicating authentication and authorisation inside the app would fail a security audit.
+
+The plan changed from "finish the MVP" to "remove the app's own user store and authorise against Entra ID". Access is now decided by Entra: the API validates the Entra-issued token, then reads each user's ward from an Entra custom security attribute and only returns that ward's data, failing closed if it can't confirm the ward (ADR-004 and ADR-013; see Project 7, K22 ADR 1, and Project 4, S15). Councillors are now managed entirely through the council's existing JML process, with nothing to keep in sync in the app.
+
+###### Project 1: changing the network plan when it broke the pipeline
+
+In Project 1 my plan was to move the database and Lambdas into a private network. Doing so broke the pipeline with `os error 110` timeouts, because Lambdas inside the VPC lost their route to SQS, S3 and the Anthropic API (Project 1, S12). I evaluated VPC endpoints, a NAT gateway and keeping the Lambdas outside the VPC, and chose the last as the only option that fitted the budget. I kept the bastion and security-group hardening, documented the remaining open port as a known risk, and revised my recommendation to move to AWS Bedrock so the Lambdas can later move into the VPC (Project 1, Figures 9–12).
+
+###### Comparison
+
+| | Project 6: delivery dashboard | Project 7: user management | Project 1: network hardening |
+|:--|:--|:--|:--|
+| **Trigger** | Stakeholder feedback on a wireframe and in sprint reviews | My review: the app's user store was inconsistent with the client's JML process and Entra ID as the only source of user rights | A technical failure: `os error 110` timeouts after my own change |
+| **Type of change** | Priority and scope | Requirement and architecture | Problem and design |
+| **How negotiable** | Highly: scope was traded against time | Not negotiable: a security and governance constraint | Negotiable on cost, but not on keeping the pipeline working |
+| **Revised recommendation** | Bring the filter view into the MVP; answer NoSQL concerns with a future MCP server; defer scalability work | Remove the app's user store and authorise against Entra ID, with ward-level access | Keep Lambdas outside the VPC for now; keep bastion hardening; move to Bedrock later |
+| **How the plan changed** | MVP scope reshaped, not extended | Rework of authentication and authorisation before the MVP could go further | Partly rolled back, with the remaining risk recorded |
+| **Communication** | Visual and iterative: wireframes and sprint reviews with the Product Manager | Risk-based: framed for the team as a security-audit failure and a maintenance burden | Written: options and cost table, commits and a documented residual risk |
+| **Outcome** | MVP delivered with the feature users said they needed first | One place to manage access; no duplicated identity data to secure or audit | Administrator access moved to an SSM bastion, but port 5432 stays open for the Lambdas; a costed path to closing that gap |
+
+**What was the same:** in each case I stopped and re-planned rather than pushing on with the original design, and I made the reason for the change visible: in sprint reviews, in ADRs, or in the commit history and options table.
+
+**What was different:** how far I could negotiate, and who I had to persuade, decided my approach. In Project 6 the change was about priorities, so the right response was to trade scope and show it quickly. In Project 7 the constraint wasn't negotiable, so my job was to explain why it was also the better design, so the team saw it as a quality decision rather than client preference. In Project 1 I was the only person affected, so I could take a pragmatic, cheaper option, as long as I recorded the risk honestly instead of hiding it.
+
+**Which was most resilient:** the Project 7 change. It cost rework during the MVP, but it removed a whole class of future problems: out-of-date access, duplicated user data and audit findings. Project 1 shows the opposite trade-off: accepting a known risk to stay within budget only works because it's documented with a plan to close it. The lesson I take forward is to ask about the identity, security and data-ownership rules before building the first MVP, because those are the requirements that are most expensive to change later.
 
 <!--
 === REPORT STRUCTURE — What to cover in this section ===

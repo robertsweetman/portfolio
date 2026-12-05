@@ -423,6 +423,41 @@ Since the scores are still a way away and haven't converged this also suggests w
 
 More on how to improve things in the [Recommendations and Conclusions](#recommendations-and-conclusions) section.
 
+#### Testing and Debugging the Component
+
+Debugging this component happened at three levels: the model itself, the data pipeline that feeds it, and the application code that surfaces its results.
+
+##### Debugging the model
+
+A model "bug" usually shows up as poor metrics rather than an exception, so the learning curve and confusion matrix were my debugging tools:
+
+| Symptom | Diagnosis | Fix | Verified by |
+|:--------|:----------|:----|:------------|
+| Decision tree found only a third of real bids | Learning curve showed training and validation scores never converging: the model was overfitting | Dropped decision trees for linear text models | TF-IDF + Linear SVM learning curve with no overfitting gap |
+| Too many missed bids (false negatives) at the default threshold | Probability distribution showed many real bids scored below the default 0.5 threshold | Lowered the decision threshold to 0.385 | Confusion matrix showing fewer false negatives |
+| Tuning stopped improving recall | Scores flat around the threshold and learning curve not converged: the model needed more information, not more tuning | Added CPV codes and PDF text as features | Comparison showing missed opportunities cut by nearly a third |
+
+##### Debugging the data pipeline that feeds the model
+
+The enhanced model depends on text extracted from tender PDFs, so faults in that pipeline become faults in the model. I diagnosed four failure modes from the pipeline's log file and fixed each one in code (Project 2, S10):
+
+* Corrupted or non-PDF downloads (Figure 10), fixed by checking the content type and PDF magic bytes (Figure 11)
+* Intermittent `500` server errors (Figure 12), fixed with retry and exponential backoff (Figure 13)
+* Invalid JSON returned by the LLM (Figure 14), fixed with a repair-and-retry parser (Figure 15)
+* Timeouts on large PDFs (Figure 16), fixed with a retry queue (Figure 17)
+
+The pipeline's 21 unit tests, including PDF download and validation checks, are shown in Project 2, Figure 9 (and Figure B2.1).
+
+##### Debugging application code
+
+The same approach of reproducing, diagnosing the root cause, fixing and verifying applies to application code. The day before the Project 7 go-live I traced a "no valid access token found" failure to a dialog that closed, and wiped the auth state, before its save completed (Project 7, B1, Figures B1.2–B1.5).
+
+![Teams discussion of the root cause](./images/project_7/bug_discussion.png)
+Figure S4.1: Explaining the root cause of the auth race condition to a colleague on Teams
+
+![Pull request 999 file changes](./images/project_7/bug_fix_pr.png)
+Figure S4.2: The fix in PR 999, moving `closeDialog()` into `onSuccessCallback` so it only runs after the save succeeds
+
 #### Recommendations and Conclusions
 
 ##### Model Summary
@@ -801,8 +836,6 @@ The "test the controls" standard also applies to infrastructure. In the LCC plat
 ![Trivy scan failing on AZU-0061 in the LCC platform pipeline](./images/project_7/infra_scan_security.png)
 Figure S15.4: Trivy blocking a Terraform state storage account that lacks infrastructure encryption (AZU-0061)
 
-**THIS NEEDS DOING (optional):** Project 6 Conditional Access or Project 7 guard code screenshots.
-
 ## B2: [Pass] Applies relevant legal, ethical, social and professional standards to digital and technology solutions considering both technical and non-technical audiences and in line with organisational guidelines
 ### Evidence
 
@@ -918,8 +951,6 @@ Most of these repositories use the same reusable pattern: Markdown source, an md
 Figure B6.1: The module_7 write-up published as a GitHub Pages site (also Project 1, Figure 14)
 
 I've also built improvements into the shared pattern itself. In November 2026 I added an automated accessibility check to the deploy workflow in every module repository, and reusable fixes for the issues it found (Project 3, B8, Figures B8.1–B8.4). Anyone reusing the pattern inherits both.
-
-**THIS NEEDS DOING (optional):** an Azure DevOps Wiki page or ADR you authored, or any lunch-and-learn, presentation or Teams channel post where you shared something, with any feedback received.
 
 ##### Sharing Best Practices
 From my experience within Version 1 the primary way that best practices are shared is via 'lunch and learn' sessions. It's always challenging to pull people's attention from client work so recorded sessions make the information more accessible. 

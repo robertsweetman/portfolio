@@ -103,6 +103,41 @@ Figure K7.1: The provider migration and adapter decision
 ![Azure OpenAI adapter service and client configuration](./images/project_7/openai_adapter.png)
 Figure K7.2: The adapter service's Azure OpenAI client configuration
 
+### Additional Evidence - BYO vs. COTS
+
+As a general rule cloud providers offer 'Managed Instances' of common services in order that customers don't have to undertake this maintenance work themselves. In a migration project the data team chose SQL Managed Instances so they wouldn't have to continue to maintain actual Windows Server VMs with SQL installed on them.
+
+This was to avoid having to patch and support the Windows Server operating system at all, a huge burden for a team primarily interested in the database and nothing else.
+
+![Azure SQL Managed Instance sqlmi-core-uks-data-nprd-01 in the Azure portal](./images/project_3/sql_mi_azure.png)
+Figure K7.3: The non-production SQL Managed Instance in UK South, provisioned in place of self-managed SQL Server VMs
+
+This also meant the team could take advantage of 'cloud first' connectivity using managed endpoints rather than having to enable ports and allow RDP (remote desktop) access to actual VMs.
+
+Where technically possible, whether it be because functions are supported or the legacy version can be retired, I'm always proposing using a managed service version of what would have previously been an application running on a VM.
+
+* Reduced maintenance cost
+* Automated security patching and updates
+* Monitoring is part of the resource stack
+* Access via cloud native objects like security groups
+
+The SQL Managed Instance choice is about *how* an off-the-shelf product is hosted. The wider decision is whether to build something bespoke at all, or adopt an off-the-shelf (COTS) or managed product. Across my projects I've made that choice both ways:
+
+| Need | Bespoke option | Off-the-shelf / managed option | What I chose and why |
+|:-----|:---------------|:-------------------------------|:---------------------|
+| Database for a migrated workload (data team) | SQL Server on self-managed Windows VMs | Azure SQL Managed Instance (Figure K7.3) | **Managed.** Removes OS patching and RDP access; the trade-off is some SQL Server features and less control over the host |
+| Release and deployment visibility across the organisation (Project 6) | Custom event-driven dashboard | Built-in Azure DevOps pipeline views / Analytics | **Bespoke, kept deliberately small.** Stakeholders wanted one secured place (Entra ID, MFA, UK-only access) showing what had shipped across the business, not per-project pipeline views; I kept it to a single table and serverless functions because a future Azure DevOps native feature may supersede it |
+| Finding relevant public tenders (Project 2) | Custom ETL and ML classifier | Commercial tender-alert service or manual searching | **Bespoke** for the proof of concept, because it needed Version 1-specific relevance scoring; I later reported that its support cost didn't fit Version 1's stack (B2) |
+| Large language model for the councillor app (Project 7) | Self-hosted open-source model | Azure OpenAI managed service | **Managed.** No model hosting or GPU capacity to run, and it fits the council's Azure estate; an adapter (ADR-001, Figures K7.1–K7.2) limits lock-in by keeping callers independent of the provider |
+
+**My decision criteria:**
+
+* **Differentiation:** build only where the requirement is specific to the organisation and a product can't meet it without heavy customisation
+* **Total cost of ownership:** licence or consumption cost against build, hosting, patching and support effort
+* **Fit with organisational standards:** does it match the client's platform, identity and support model (e.g. Microsoft/Azure at LCC)?
+* **Skills and supportability:** can the team that inherits it actually run it?
+* **Lock-in and reusability:** if we adopt a managed service, wrap it behind an interface (as in ADR-001) so it can be swapped or reused
+
 ## K9: [Pass] Describes the concepts and principles of leadership and management as they relate to their role and how they apply them
 ### Evidence
 
@@ -222,10 +257,13 @@ Where leadership is about direction and change (K9), management is about getting
 | Plan | Gantt charts and phased plans | Show sequence, dependencies and critical path | Project 6 delivery timeline; the MoJ plan in S8 |
 | Plan (time management) | Timeboxed sprints and MVP scoping | Fix the time and flex the scope, so delivery stays predictable | Project 6: two-week sprints, with the scope cut to an MVP when stakeholders asked for more |
 | Organise (prioritisation) | MoSCoW | Agree Must, Should, Could and Won't items explicitly, so effort goes to what the goal depends on | Project 5: security baseline, subscription factory and DORA dashboard as Musts; multi-cloud as a Won't; LCC App Platform backlog tagged by MoSCoW and SOW scope (S8, Figure S8.1) |
-| Organise (delegation) | RACI matrix | Exactly one Accountable person per activity; make Responsible, Consulted and Informed explicit | Project 5 stakeholder RACI |
+| Organise (delegation) | RACI matrix | Exactly one Accountable person per activity; make Responsible, Consulted and Informed explicit | Project 5 stakeholder RACI (Figure K10.1) |
 | Lead and coordinate | Boards, tags and a decision log | Make work and decisions visible to the whole team | Project 6: Azure DevOps boards tagged functional, non-functional and security, plus a wiki decision log |
 | Control (decision-making) | Weighted scoring and cost-benefit analysis | Compare options against agreed, weighted criteria rather than opinion | Project 2: weighted database selection; Project 5: cost-benefit analysis; Project 1: cost of hardening options |
 | Control (risk) | Probability and impact matrix | Rank risks so mitigation effort follows the biggest threats | MoJ risk matrix below; Project 5 risk treatment plan |
+
+![RACI matrix for the Project 5 platform engineering transformation](./images/project_5/raci_matrix.png)
+Figure K10.1: Organise (delegation) - the Project 5 RACI matrix I produced, with exactly one Accountable role per activity and the Responsible, Consulted and Informed roles made explicit
 
 ##### How I apply these in my role
 
@@ -675,8 +713,6 @@ In November 2026 I scanned this portfolio's published site against WCAG 2.2 AA u
 
 **What I learned:** most issues didn't come from my writing but from the publishing tool. Reusing a framework doesn't make a site accessible by default, so it needs checking like any other part of the solution. The issues I caused myself (missing alt text) are the easiest to prevent, but only if something flags them.
 
-**THIS NEEDS DOING (optional):** the module_7 fixes below (Figures B8.2–B8.4) show the found, fixed and re-tested cycle. To close the loop on this portfolio too, copy `a11y.css` and `a11y.js` from module_7 and add alt text to `serverless_advantages_2.png` in Project 1.
-
 ##### Championing it: making the check part of how I publish
 
 All six of my module repositories publish through the same reusable mdBook and GitHub Actions pattern (B6). In November 2026 I added an automated accessibility check to the `deploy_site.yml` workflow in every one of them:
@@ -712,8 +748,6 @@ Figure B8.4: The module_7 accessibility check after the fixes: no violations fou
 The fixes are two small files that any of my mdBook sites can reuse, so the same improvement can be applied everywhere the check runs.
 
 Because the check sits in a pattern I reuse, anyone copying my repositories gets it too. That's a small but real way of making accessibility the default rather than an afterthought.
-
-**THIS NEEDS DOING (optional):** raise accessibility acceptance criteria (contrast, keyboard use, alt text) on your current client team's definition of done, and add a screenshot. Describe it as current practice, from the date you raised it.
 
 #### Gap Analysis
 

@@ -66,6 +66,11 @@ Figure K16.1: Azure resource inventory showing application, network, DNS and sup
 
 This inventory supplements the AWS endpoint inventory above by showing how a cloud application is represented as a set of connected Azure resources rather than as isolated servers. It includes application delivery and protection components, DNS zones and records, storage, and the supporting platform services. In a network design, each relationship has consequences for DNS resolution, routing, identity, security policy and latency. This Azure view also supports the regional and private-service-path considerations in Project 6 K16, where co-location, Private Endpoints and VNet Integration are evaluated for the ADO dashboard.
 
+![Subnets of the vnet-uks-dev-data-01 virtual network in the Azure portal](./images/project_1/vnet_subnet.png)
+Figure K16.2: Subnets in a UK South data virtual network (address ranges redacted)
+
+Figure K16.2 shows the same concepts in a live network rather than a diagram. The virtual network's address space is split into subnets, so each workload gets its own IP range and boundary. Two subnets are delegated to Azure services (`Delegated to`), which lets a managed service such as SQL Managed Instance (K7, Figure K7.3) deploy into a private address range instead of a public endpoint. One subnet also has a network security group (`nsg-uks-np...`) controlling the traffic allowed in and out, and a route table (`rt-uks-nprd...`) controlling where outbound traffic goes, which is how controlled egress is enforced. The `Available IPs` column shows why subnet sizing has to be planned up front: a subnet can't easily grow once services are deployed into it.
+
 ###### AWS RDS (PostgreSQL) db connection
 The first serverless function `postgres_dataload` gets the latest electronic tenders and stores them in the database. 
 
